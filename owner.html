@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
     />
     <title>Perle · Stockroom</title>
     <style>
@@ -166,15 +166,22 @@
     <small>PERLE &nbsp; / &nbsp; OWNER TOOLS</small>
     <h1>Stockroom</h1>
     <section id="download">
-      <h2>Your local dashboard</h2>
+      <h2>Prepare updates with ChatGPT</h2>
       <p>
-        Download this dashboard, then open the saved HTML file in Chrome or
-        Edge. Only a GitHub account with write access to timiafolabi/Perle can
-        publish.
+        Make your edits here, then copy the changes into your Perle chat. If you
+        add photos, download the update file and attach it instead. Nothing goes
+        live until you ask ChatGPT to publish it.
       </p>
-      <a href="owner.html?v=studio5" class="btn" download="Perle-Stockroom.html"
-        >Download Stockroom</a
-      >
+      <details>
+        <summary>Prefer publishing directly with GitHub?</summary>
+        <p>
+          Only the downloaded dashboard accepts a GitHub token. Open the local
+          file to connect your own account.
+        </p>
+        <a href="owner.html?v=stock6" download="Perle-Stockroom.html"
+          >Download direct publisher</a
+        >
+      </details>
     </section>
     <section id="login" hidden>
       <h2>Connect to Perle</h2>
@@ -209,6 +216,7 @@
       <div class="controls" id="summary">
         <b class="grow" id="stats"></b><button id="undo">Discard drafts</button
         ><button id="publish" class="primary">Publish</button
+        ><button id="export" hidden>Download edits</button
         ><button id="exit">Disconnect</button>
       </div>
       <div class="controls">
@@ -222,9 +230,10 @@
         ><button id="mode">Model previews</button>
       </div>
       <p id="help">
-        Edit a status, then publish. Holds stay active until you release them.
-        Hidden listings stay in the repository but disappear from the shop. All
-        uploaded images and listing details are public.
+        Update statuses from the dropdowns. Use Edit to request model photos.
+        Holds stay active until you release them. Hidden listings stay in the
+        repository but disappear from the shop. All uploaded images and listing
+        details are public.
       </p>
       <div id="list"></div>
     </main>
@@ -283,7 +292,10 @@
             id="photos"
             multiple
         /></label>
-        <small class="full"
+        <label id="modelRequest" class="full controls" hidden
+          ><input id="generate" type="checkbox" /> Request a higher-resolution
+          AI model preview in ChatGPT</label
+        ><small class="full"
           >Use a new listing for different clothes. Existing model previews are
           tied to the item ID.</small
         >
@@ -352,6 +364,8 @@
       field("status").innerHTML = choices;
       $("#filter").innerHTML =
         '<option value="">All statuses</option>' + choices;
+      const online = location.protocol !== "file:",
+        requests = new Set();
       let token = "",
         head,
         tree,
@@ -371,6 +385,106 @@
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll('"', "&quot;");
+      }
+      if (online) {
+        $("#modelRequest").hidden = false;
+        $("#exit").hidden = true;
+        $("#export").hidden = false;
+        loadShop();
+      }
+      async function loadShop() {
+        say("Loading inventory…");
+        try {
+          const get = async (path) => {
+            const res = await fetch(path, { cache: "no-store" });
+            if (!res.ok) throw Error();
+            return res.text();
+          };
+          const [csvText, lookText] = await Promise.all([
+            get("data/items.csv"),
+            get("data/looks.json"),
+          ]);
+          const csv = parseCsv(csvText);
+          columns = csv.shift();
+          rows = csv.map((r) =>
+            Object.fromEntries(columns.map((k, n) => [k, r[n]])),
+          );
+          looks = JSON.parse(lookText);
+          backup = JSON.stringify([rows, looks]);
+          $("main").hidden = false;
+          say(
+            "Draft mode · No login required. Export before leaving this page.",
+          );
+          render();
+        } catch {
+          say("Could not load inventory. Reload to retry.");
+        }
+      }
+      function packageDraft() {
+        const [old, oldLooks] = JSON.parse(backup);
+        const changes = rows.flatMap((row) => {
+          const before = old.find((i) => i.id === row.id);
+          const keys = columns.filter((k) => !before || row[k] !== before[k]);
+          return keys.length
+            ? [
+                {
+                  id: row.id,
+                  action: before ? "update" : "add",
+                  ...(before
+                    ? {
+                        previous: Object.fromEntries(
+                          keys.map((k) => [k, before[k]]),
+                        ),
+                      }
+                    : {}),
+                  values: Object.fromEntries(keys.map((k) => [k, row[k]])),
+                },
+              ]
+            : [];
+        });
+        const previews = looks
+          .filter(
+            (l) => oldLooks.find((a) => a.id === l.id)?.enabled !== l.enabled,
+          )
+          .map(({ id, enabled }) => ({ id, enabled }));
+        const used = new Set(rows.flatMap((r) => r.images.split("|")));
+        return {
+          format: "perle-stockroom-1",
+          changes,
+          previews,
+          requestModelFor: [...requests],
+          photos: [...uploads]
+            .filter(([path]) => used.has(path))
+            .map(([path, p]) => ({ path, jpegBase64: p.content })),
+        };
+      }
+      $("#export").onclick = () => {
+        const blob = new Blob([JSON.stringify(packageDraft(), null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Perle-updates-" + Date.now() + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        say(
+          "Attach the downloaded file in your Perle chat and ask to publish the changes. Nothing has been published yet.",
+        );
+        window.scrollTo(0, 0);
+      };
+      async function sendDraft() {
+        const data = packageDraft();
+        if (data.photos.length) return $("#export").click();
+        const message =
+          "Please check these Perle updates against current inventory, create any requested previews and publish the changes.\n" +
+          JSON.stringify(data, null, 2);
+        try {
+          await navigator.clipboard.writeText(message);
+          say("Copied. Paste into your Perle chat to request publishing.");
+          window.scrollTo(0, 0);
+        } catch {
+          $("#export").click();
+        }
       }
       if (location.protocol === "file:") {
         $("#download").hidden = true;
@@ -438,12 +552,22 @@
         }
       };
       function imageUrl(path) {
-        return uploads.get(path)?.url || raw + head + "/" + path;
+        return (
+          uploads.get(path)?.url || (online ? path : raw + head + "/" + path)
+        );
       }
       function render() {
-        dirty = JSON.stringify([rows, looks]) !== backup;
+        dirty = requests.size > 0 || JSON.stringify([rows, looks]) !== backup;
         $("#publish").disabled = $("#undo").disabled = !dirty;
-        $("#publish").textContent = dirty ? "Publish changes" : "Up to date";
+        $("#publish").textContent = dirty
+          ? online
+            ? uploads.size
+              ? "Download with photos"
+              : "Copy edits"
+            : "Publish changes"
+          : "Up to date";
+        $("#export").disabled = !dirty;
+        $("#export").hidden = !online || uploads.size > 0;
         $("#stats").textContent = Object.keys(statuses)
           .map(
             (k) =>
@@ -463,7 +587,7 @@
                   .join(" + ");
                 if (!(names + " " + l.ids.join(" ")).toLowerCase().includes(q))
                   return "";
-                return `<article><span class="pose" style="background-image:url('${raw + head}/assets/studio/${Number(l.file)}.webp');background-position:0 ${Number(l.row) * 50}%"></span><div>Look ${k + 1} · ${esc(names)}<small>${l.enabled ? "Enabled" : "Disabled"}</small></div><button data-look="${k}">${l.enabled ? "Take down" : "Restore"}</button></article>`;
+                return `<article><span class="pose" style="background-image:url('${online ? "." : raw + head}/assets/studio/${Number(l.file)}.webp');background-position:0 ${Number(l.row) * 50}%"></span><div>Look ${k + 1} · ${esc(names)}<small>${l.enabled ? "Enabled" : "Disabled"}</small></div><button data-look="${k}">${l.enabled ? "Take down" : "Restore"}</button></article>`;
               })
               .join("")
           : rows
@@ -507,6 +631,7 @@
         for (const key of columns)
           if (field(key) && r[key] != null) field(key).value = r[key];
         $("#photos").required = k < 0;
+        $("#generate").checked = requests.has(r.id);
         $("dialog").showModal();
       }
       $("#new").onclick = () => openItem(-1);
@@ -570,6 +695,10 @@
             r.images = paths.join("|");
           }
           if (!$("dialog").open) return;
+          if (online) {
+            if ($("#generate").checked) requests.add(r.id);
+            else requests.delete(r.id);
+          }
           if (index < 0) rows.unshift(r);
           else rows[index] = r;
           $("dialog").close();
@@ -589,6 +718,7 @@
         if (confirm("Discard all unpublished edits?")) {
           [rows, looks] = JSON.parse(backup);
           clearPhotos();
+          requests.clear();
           render();
           say("Drafts discarded.");
         }
@@ -607,6 +737,7 @@
         }
       };
       $("#publish").onclick = async () => {
+        if (online) return sendDraft();
         if (
           !dirty ||
           !confirm("Publish all drafts to the public Perle storefront?")
@@ -680,6 +811,7 @@
           head = commit.sha;
           backup = JSON.stringify([rows, looks]);
           clearPhotos();
+          requests.clear();
           render();
           say(
             "Saved to GitHub · " +

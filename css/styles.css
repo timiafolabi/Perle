@@ -993,3 +993,15 @@ dialog::backdrop {
     gap: 4px;
   }
 }
+#original {
+  display: inline-block;
+  margin: 10px 0 5px;
+  font-size: 13px;
+}
+.cartLinks {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}

@@ -161,7 +161,7 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 const page = document.body.dataset.page,
   params = new URLSearchParams(location.search);
-const shop = "catalog.html?v=studio5",
+const shop = "catalog.html?v=stock6",
   ig = "https://www.instagram.com/perlethriftedgoods/";
 const escapeText = (s) =>
   String(s)
@@ -547,7 +547,7 @@ function preview(i) {
     `<div class="detail"><div><div class="gallery">
  <button id="zoom" aria-label="Zoom photo" aria-pressed="false">${pic(i, 0, false)}</button>
  ${i.images.length > 1 ? '<button class="circle back" aria-label="Previous photo">←</button><button class="circle forward" aria-label="Next photo">→</button>' : ""}</div>
- <div class="thumbs">${i.images.length > 1 ? i.images.map((s, n) => '<button data-n="' + n + '">' + pic(i, n, false) + "</button>").join("") : ""}</div></div>
+ <a id="original" class="under" target="_blank" rel="noopener">Open original photo ↗</a><div class="thumbs">${i.images.length > 1 ? i.images.map((s, n) => '<button data-n="' + n + '">' + pic(i, n, false) + "</button>").join("") : ""}</div></div>
  <div class="details"><div class="eyebrow">${escapeText(i.category)} &nbsp; / &nbsp; ${i.status === "reserved" ? "On hold" : escapeText(i.status)}</div>
  <h2>${escapeText(label(i))}</h2><strong>${money(i.price)}</strong>
  <p>${escapeText(i.notes)}</p><small>${escapeText(i.condition)} · ${{ mens: "Men’s", womens: "Women’s", unisex: "Unisex" }[i.audience] || ""}</small>
@@ -566,6 +566,7 @@ function preview(i) {
   function photo(d) {
     n = (n + d + i.images.length) % i.images.length;
     $("#zoom").innerHTML = pic(i, n, false);
+    $("#original").href = i.images[n];
     $("#zoom").setAttribute("aria-pressed", "false");
     document
       .querySelectorAll("[data-n]")
@@ -610,7 +611,7 @@ function preview(i) {
     $("#add").disabled = !!sizes.length && !size;
     $("#add").onclick = () => {
       if (added) {
-        location.href = "cart.html?v=studio5";
+        location.href = "cart.html?v=stock6";
         return;
       }
       bag = bag.filter((b) => b.id !== i.id).concat({ id: i.id, size });
@@ -650,8 +651,8 @@ function cart() {
  <p>${id} · ${escapeText(size || (options(i).length ? "Choose size" : i.size))}</p><button class="under" data-remove="${id}">Remove</button></div><b>${money(i.price)}</b></div>`;
           })
           .join("")}<button id="clear" class="under">Clear cart</button></div>
- <aside><h2>Subtotal &nbsp; ${money(total)}</h2><p>Copy your link and send it to Perle on Instagram to request a hold. We’ll confirm sizes and availability by DM.</p>
- <button class="pill" id="share" data-copy="Copy cart link">Copy cart link</button><a class="under" href="${ig}">Message Perle →</a></aside>`
+ <aside><h2>Subtotal &nbsp; ${money(total)}</h2><p>Copy your request and paste it into Instagram. We’ll confirm sizes and availability by DM.</p>
+ <button class="pill" id="dm" data-copy="Copy hold request">Copy hold request</button><div class="cartLinks"><button class="under" id="share" data-copy="Copy cart link">Copy cart link</button><a class="under" href="${ig}">Message Perle →</a></div></aside>`
       : '<div class="empty">Your cart is empty. <a class="under" href="' +
         shop +
         '">Explore the collection →</a></div>') +
@@ -663,15 +664,32 @@ function cart() {
       persist();
     }
   };
-  $("#share").onclick = (e) => {
+  $("#dm").onclick = $("#share").onclick = (e) => {
     const missing = bag.find((b) => options(find(b.id)).length && !b.size);
     if (missing) return preview(find(missing.id));
-    const url = new URL("cart.html?v=studio5", location);
+    const url = new URL("cart.html?v=stock6", location);
     url.searchParams.set(
       "items",
       bag.map((b) => b.id + (b.size ? ":" + b.size : "")).join("|"),
     );
-    copy(url.href, e.target);
+    const msg = [
+      "Hey Perle! Can I put these on hold?",
+      ...bag.map(({ id, size }) => {
+        const i = find(id);
+        return (
+          label(i) +
+          " · " +
+          id +
+          " · Size " +
+          (size || i.size) +
+          " · " +
+          money(i.price)
+        );
+      }),
+      "Subtotal " + money(total),
+      url.href,
+    ].join("\n");
+    copy(e.target.id === "dm" ? msg : url.href, e.target);
   };
 }
 function editorial() {
@@ -923,7 +941,7 @@ function studio() {
   };
   $("#shareLook").onclick = (e) =>
     copy(
-      new URL("index.html?v=studio5&look=" + current.id + "#studio", location)
+      new URL("index.html?v=stock6&look=" + current.id + "#studio", location)
         .href,
       e.target,
     );
@@ -1017,7 +1035,7 @@ async function start() {
         persist();
       }
     }
-    history.replaceState(null, "", "cart.html?v=studio5");
+    history.replaceState(null, "", "cart.html?v=stock6");
   }
   if (page === "index") home();
   else if (page === "catalog" || page === "recently-sold")
