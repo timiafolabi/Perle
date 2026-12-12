@@ -9,13 +9,13 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-plHQm3DmTLHwEKnP7VfsAB0ILTVMhbBihQ8neGiW/Vw='; connect-src https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-OQH8ju80VkAO1yII9uiCgDX7ep7shw9CLJp/iy6XeSE='; connect-src https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#fffaf4" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="assets/logo.jpeg" />
-    <title>Perle Stockroom</title>
+    <title>Perle Stockroom Pro</title>
     <style>
       * {
         box-sizing: border-box;
@@ -390,14 +390,193 @@
       #access:focus {
         outline: 2px solid #8c475c;
       }
+      #proTabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 18px 0;
+      }
+      #proTabs button {
+        font-size: 14px;
+        flex: 1;
+        padding: 9px 13px;
+      }
+      #proTabs [aria-pressed="true"] {
+        background: #2c191e;
+        color: white;
+      }
+      #proPanel h2 {
+        margin: 24px 0 14px;
+      }
+      #proPanel h3 {
+        margin: 18px 0 8px;
+      }
+      #proPanel section {
+        padding: 18px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(145px, 46%), 1fr));
+        gap: 9px;
+      }
+      .metrics div {
+        padding: 16px 12px;
+        background: #fbe0e9;
+        border-radius: 14px;
+        overflow-wrap: anywhere;
+      }
+      .metrics b {
+        font: bold 29px/1.3 Georgia;
+        letter-spacing: -0.04em;
+      }
+      .metrics div:first-child {
+        background: #301922;
+        color: #fffaf4;
+      }
+      .metrics div:first-child small {
+        color: #fce2ed;
+      }
+      .proline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid #daccc7;
+        padding: 12px 0;
+      }
+      .proline > div {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .proline img {
+        width: 55px;
+        height: 65px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+      }
+      .proline button {
+        font-size: 14px;
+      }
+      #access {
+        margin: 8px 0;
+        padding: 14px;
+      }
+      #access summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      #access h2 {
+        font-size: 22px;
+      }
+      #proPanel input,
+      #proPanel select {
+        width: 100%;
+      }
+      .proform {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .proform label {
+        display: flex;
+        flex-direction: column;
+      }
+      #proPanel .tick {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #proPanel .tick input {
+        width: 22px;
+        min-height: 22px;
+      }
+      #agent {
+        background: #fffaf4;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      #agent button {
+        margin-top: 10px;
+      }
+      #proPanel meter {
+        width: 100%;
+        accent-color: #963a62;
+      }
+      #proPanel .fine {
+        font-size: 13px;
+        color: #674855;
+      }
+      #proPanel .controls {
+        margin: 16px 0;
+      }
+      #proPanel .controls button {
+        flex: 1;
+        font-size: 14px;
+      }
+      #proPanel button {
+        touch-action: manipulation;
+      }
+      @media (max-width: 550px) {
+        #proTabs button {
+          font-size: 13px;
+          padding: 8px;
+        }
+        #proPanel section {
+          padding: 12px;
+        }
+        .metrics b {
+          font-size: 24px;
+        }
+      }
+      #proTabs button {
+        flex: 1 0 auto;
+      }
+      #access {
+        padding: 10px 14px;
+      }
+      #access summary {
+        font-size: 14px;
+      }
+      #access[open] summary {
+        margin-bottom: 10px;
+      }
+      #summary {
+        padding: 4px 0;
+      }
+      #notice {
+        margin: 6px 0;
+      }
+      #syncBar {
+        margin: 4px 0;
+      }
+      #proPanel .metrics div {
+        min-width: 0;
+      }
+      @media (max-width: 550px) {
+        #proTabs {
+          display: grid;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        #proTabs button {
+          grid-column: span 2;
+          padding: 7px 2px;
+        }
+        #proTabs button:nth-child(n + 4) {
+          grid-column: span 3;
+        }
+        #proPanel .controls button {
+          min-width: 104px;
+        }
+      }
     </style>
   </head>
   <body>
     <small>PERLE &nbsp; / &nbsp; OWNER TOOLS</small>
-    <h1>Stockroom</h1>
+    <h1>Stockroom <em style="font-size: 0.55em">Pro</em></h1>
     <section id="login">
       <h2>Owner sign-in</h2>
-      <small>Stockroom 10 · Desktop &amp; iPhone</small>
+      <small>Stockroom Pro · Desktop &amp; iPhone</small>
       <div id="unlockPanel" hidden>
         <input
           hidden
@@ -446,8 +625,8 @@
         <small id="checked" role="status"></small
         ><button id="sync">Sync now</button>
       </div>
-      <div id="access" tabindex="-1">
-        <h2 id="accessTitle">Device unlock</h2>
+      <details id="access" tabindex="-1">
+        <summary id="accessTitle">Device unlock</summary>
         <small id="support"></small>
         <button id="enroll" hidden>Enable passkey unlock</button>
         <small
@@ -478,30 +657,70 @@
           <small id="passError" role="status"></small>
         </div>
         <button id="removeSaved" hidden>Forget device</button>
-      </div>
+      </details>
       <div id="dock">
         <button id="undo">Discard</button
         ><button id="publish" class="primary">Publish changes</button>
       </div>
-      <div class="controls">
-        <input
-          class="grow"
-          id="search"
-          type="search"
-          placeholder="Search title or ID"
-        /><select id="filter" aria-label="Status"></select
-        ><button id="new" class="primary">+ New item</button
-        ><button id="mode">Model previews</button>
+      <nav id="proTabs" aria-label="Stockroom sections">
+        <button data-tab="Dashboard">Dashboard</button
+        ><button data-tab="Inventory">Inventory</button
+        ><button data-tab="Market">Market</button
+        ><button data-tab="Finances">Finances</button
+        ><button data-tab="Insights">Insights</button>
+      </nav>
+      <div id="proPanel"></div>
+      <div id="inventory" hidden>
+        <div class="controls">
+          <input
+            class="grow"
+            id="search"
+            type="search"
+            placeholder="Search title or ID"
+          /><select id="filter" aria-label="Status"></select
+          ><button id="new" class="primary">+ New item</button
+          ><button id="mode">Model previews</button>
+        </div>
+        <p id="help">
+          Change a status, then publish. Holds expire automatically 24 hours
+          after publishing. Hidden items remain in the public repository.
+        </p>
+        <div id="list"></div>
       </div>
-      <p id="help">
-        Change a status, then publish. Holds stay active until released. Hidden
-        items remain in the public repository.
-      </p>
-      <div id="list"></div>
     </main>
     <dialog>
       <h2>Item details</h2>
       <form>
+        <label class="full"
+          >Product photos · up to 6, first is cover. Selecting files replaces
+          previous photos.<input
+            type="file"
+            accept="image/*"
+            id="photos"
+            multiple
+        /></label>
+        <div class="full" id="agent">
+          <b>AI listing assistant</b
+          ><small
+            >Use a flat lay on white. A local image classifier compares
+            silhouettes with Perle examples. Results are estimates.</small
+          >
+          <label
+            >Optional details<input
+              id="hints"
+              placeholder="e.g. vintage red soccer jersey"
+              maxlength="70"
+          /></label>
+          <button type="button" id="draftPhoto">Draft from photo</button
+          ><small
+            style="white-space: pre-line"
+            id="suggestion"
+            role="status"
+          ></small
+          ><button type="button" id="applyDraft" hidden>
+            Apply title, price, category &amp; notes
+          </button>
+        </div>
         <label class="full"
           >Title<input required name="title" maxlength="100"
         /></label>
@@ -546,14 +765,6 @@
         <label class="full"
           >Notes<textarea name="notes" maxlength="1200"></textarea>
         </label>
-        <label class="full"
-          >Product photos · up to 6, first is cover. Selecting files replaces
-          previous photos.<input
-            type="file"
-            accept="image/*"
-            id="photos"
-            multiple
-        /></label>
         <small class="full"
           >Use a new listing for different clothes. Existing model previews are
           tied to the item ID.</small
@@ -745,6 +956,8 @@
         const inventory = csv.map((r) =>
           Object.fromEntries(fields.map((k, n) => [k, r[n]])),
         );
+        if (!fields.includes("holdUntil")) fields.push("holdUntil");
+        for (const i of inventory) i.holdUntil ??= "";
         const previews = JSON.parse(lookText);
         for (const list of [inventory, previews]) {
           if (
@@ -803,8 +1016,12 @@
           .concat(next);
       }
       async function synchronize(manual = false) {
+        if (manual && panel.dataset.editing === "yes")
+          return say("Finish your current form before syncing.");
         if (
           !token ||
+          saleBusy ||
+          panel.dataset.editing === "yes" ||
           busy ||
           !head ||
           $("dialog").open ||
@@ -924,12 +1141,15 @@
           tree = commit.commit.tree.sha;
           stamp();
           backup = JSON.stringify([rows, looks]);
+          await openLedger();
+          chooseTab("Dashboard");
           $("#login").hidden = true;
           window.scrollTo(0, 0);
           $("main").hidden = false;
           say("Connected to main · " + head.slice(0, 7));
           render();
           if (!saved && $("#setupLink").checked) {
+            $("#access").open = true;
             $("#access").focus();
             if ($("#enroll").disabled) $("#passSetup").hidden = false;
             say(
@@ -1208,6 +1428,7 @@
         return uploads.get(path)?.url || raw + head + "/" + path;
       }
       function render() {
+        renderPro();
         dirty = JSON.stringify([rows, looks]) !== backup;
         $("#publish").disabled = $("#undo").disabled = !dirty;
         $("#publish").textContent = dirty
@@ -1217,7 +1438,7 @@
         $("#stats").textContent = Object.keys(statuses)
           .map(
             (k) =>
-              rows.filter((r) => r.status === k).length + " " + statuses[k],
+              rows.filter((r) => statusOf(r) === k).length + " " + statuses[k],
           )
           .join(" · ");
         const q = $("#search").value.toLowerCase();
@@ -1240,10 +1461,10 @@
               .map((r, k) => {
                 if (
                   !(r.id + " " + r.title).toLowerCase().includes(q) ||
-                  ($("#filter").value && $("#filter").value !== r.status)
+                  ($("#filter").value && $("#filter").value !== statusOf(r))
                 )
                   return "";
-                return `<article><img loading="lazy" alt="" src="${esc(imageUrl(r.images.split("|")[0]))}"><div><b>${esc(r.title)}</b><small>${esc(r.id)} · $${esc(r.price)} · ${esc(r.size)}</small></div><select aria-label="Status of ${esc(r.id)}" data-k="${k}">${choices.replace('value="' + r.status + '"', 'selected value="' + r.status + '"')}</select><button data-edit="${k}">Edit</button></article>`;
+                return `<article><img loading="lazy" alt="" src="${esc(imageUrl(r.images.split("|")[0]))}"><div><b>${esc(r.title)}</b><small>${esc(r.id)} · $${esc(r.price)} · ${esc(r.size)} · ${age(r)}d${esc(holdLabel(r))}</small></div><select aria-label="Status of ${esc(r.id)}" data-k="${k}">${choices.replace('value="' + statusOf(r) + '"', 'selected value="' + statusOf(r) + '"')}</select><button data-edit="${k}">Edit</button></article>`;
               })
               .join("");
       }
@@ -1255,7 +1476,7 @@
       };
       $("#list").onchange = (e) => {
         if (e.target.dataset.k !== undefined) {
-          rows[e.target.dataset.k].status = e.target.value;
+          setStatus(rows[e.target.dataset.k], e.target.value);
           render();
         }
       };
@@ -1270,12 +1491,14 @@
       function openItem(k) {
         edit = k;
         form.reset();
+        resetSuggestion();
         $("#issue").textContent = "";
         const r = rows[k] || {
           createdAt: new Date().toISOString().slice(0, 10),
         };
         for (const key of columns)
           if (field(key) && r[key] != null) field(key).value = r[key];
+        if (k >= 0) field("status").value = statusOf(r);
         $("#photos").required = k < 0;
 
         $("dialog").showModal();
@@ -1328,6 +1551,12 @@
           }),
           ...Object.fromEntries(new FormData(form)),
         };
+        if (
+          !rows[edit] ||
+          r.status !== statusOf(rows[edit]) ||
+          expired(rows[edit])
+        )
+          r.holdUntil = "";
         const files = [...$("#photos").files];
         if (files.length > 6)
           return ($("#issue").textContent = "Select up to six photos.");
@@ -1386,7 +1615,9 @@
         }
       };
       $("#publish").onclick = async () => {
-        if (busy)
+        if (panel.dataset.editing === "yes")
+          return say("Finish your current form before publishing.");
+        if (busy || saleBusy)
           return say("Sync in progress. Tap Publish again after it finishes.");
         if (
           !dirty ||
@@ -1422,10 +1653,17 @@
                 sha: blob.sha,
               });
             }
+          const releaseTime = new Date(Date.now() + DAY).toISOString();
+          const publicRows = rows.map((r) => ({
+            ...r,
+            status: statusOf(r),
+            holdUntil:
+              statusOf(r) === "reserved" ? r.holdUntil || releaseTime : "",
+          }));
           const csv =
             [
               columns.join(","),
-              ...rows.map((r) =>
+              ...publicRows.map((r) =>
                 columns
                   .map(
                     (k) => '"' + String(r[k] ?? "").replaceAll('"', '""') + '"',
@@ -1434,7 +1672,7 @@
               ),
             ].join("\n") + "\n";
           const [oldItems, oldLooks] = JSON.parse(backup);
-          if (JSON.stringify(oldItems) !== JSON.stringify(rows))
+          if (JSON.stringify(oldItems) !== JSON.stringify(publicRows))
             entries.push({
               path: "data/items.csv",
               mode: "100644",
@@ -1462,6 +1700,7 @@
             { sha: commit.sha, force: false },
             "PATCH",
           );
+          rows = publicRows;
           tree = next.sha;
           head = commit.sha;
           stamp();
@@ -1481,6 +1720,1117 @@
           $("main").inert = false;
         }
       };
+      const DAY = 86400000;
+      const amount = (c) =>
+        (c / 100).toLocaleString("en-US", {
+          style: "currency",
+          currency: "USD",
+        });
+      const cents = (v) => Math.round(Number(v) * 100);
+      const sum = (list, fn) => list.reduce((v, r) => v + fn(r), 0);
+      const age = (r) =>
+        Math.max(0, Math.floor((Date.now() - Date.parse(r.createdAt)) / DAY)) ||
+        0;
+      const expired = (r) =>
+        r.status === "reserved" && Date.parse(r.holdUntil) <= Date.now();
+      const statusOf = (r) => (expired(r) ? "available" : r.status);
+      function setStatus(r, status) {
+        if (status !== "reserved" || statusOf(r) !== "reserved")
+          r.holdUntil = "";
+        r.status = status;
+      }
+      function holdLabel(r) {
+        if (statusOf(r) !== "reserved")
+          return expired(r) ? " · Hold expired" : "";
+        return r.holdUntil
+          ? " · Until " + new Date(r.holdUntil).toLocaleString()
+          : " · 24 h from publish";
+      }
+      let tab = "Dashboard",
+        ledger = [],
+        financeReady = false,
+        ledgerKey,
+        ledgerVersion,
+        ledgerStore,
+        marketId = "",
+        marketSearch = "",
+        saleBusy = false;
+      const panel = $("#proPanel");
+      function chooseTab(name) {
+        if (
+          name !== tab &&
+          panel.dataset.editing === "yes" &&
+          !confirm(
+            "Leave this unfinished entry? Unsaved form details will be lost.",
+          )
+        )
+          return false;
+        panel.dataset.editing = "no";
+        tab = name;
+        document
+          .querySelectorAll("#proTabs button")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", b.dataset.tab === tab),
+          );
+        $("#inventory").hidden = tab !== "Inventory";
+        panel.hidden = !$("#inventory").hidden;
+        renderPro();
+      }
+      $("#proTabs").onclick = (e) => {
+        if (e.target.dataset.tab) chooseTab(e.target.dataset.tab);
+      };
+      const privateNote =
+        '<p class="fine">Sales and expenses stay encrypted in this browser under your current GitHub token. Other devices do not share these records. Export before clearing site data or rotating your token. Inventory changes sync after publishing.</p>';
+      async function openLedger() {
+        financeReady = false;
+        try {
+          const rawKey = await crypto.subtle.importKey(
+            "raw",
+            new TextEncoder().encode(token),
+            "HKDF",
+            false,
+            ["deriveKey"],
+          );
+          ledgerKey = await crypto.subtle.deriveKey(
+            {
+              name: "HKDF",
+              hash: "SHA-256",
+              salt: new TextEncoder().encode("Perle ledger v1"),
+              info: binding,
+            },
+            rawKey,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"],
+          );
+          const tag = encode(
+            await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode("Perle ledger name " + token),
+            ),
+          ).slice(0, 16);
+          ledgerStore = "perle.finance.1." + tag;
+          ledgerVersion = localStorage.getItem(ledgerStore);
+          ledger = [];
+          if (ledgerVersion) {
+            const packet = JSON.parse(ledgerVersion);
+            ledger = JSON.parse(
+              new TextDecoder().decode(
+                await crypto.subtle.decrypt(
+                  algorithm(packet),
+                  ledgerKey,
+                  decode(packet.box),
+                ),
+              ),
+            );
+          }
+          financeReady = true;
+        } catch {
+          ledger = [];
+        }
+      }
+      async function saveLedger(next) {
+        if (!financeReady || saleBusy)
+          throw Error("Ledger unavailable. Retry after reconnecting.");
+        saleBusy = true;
+        try {
+          const record = { iv: encode(bytes(12)) };
+          const buf = await crypto.subtle.encrypt(
+            algorithm(record),
+            ledgerKey,
+            new TextEncoder().encode(JSON.stringify(next)),
+          );
+          record.box = btoa(
+            Array.from(new Uint8Array(buf), (v) => String.fromCharCode(v)).join(
+              "",
+            ),
+          );
+          if (localStorage.getItem(ledgerStore) !== ledgerVersion)
+            throw Error(
+              "Another tab changed the ledger. Reload before saving.",
+            );
+          const version = JSON.stringify(record);
+          localStorage.setItem(ledgerStore, version);
+          ledgerVersion = version;
+          ledger = next;
+        } finally {
+          saleBusy = false;
+        }
+      }
+      const metrics = (values) =>
+        '<div class="metrics">' +
+        values
+          .map(
+            ([name, val]) =>
+              "<div><small>" + name + "</small><b>" + val + "</b></div>",
+          )
+          .join("") +
+        "</div>";
+      const line = (title, meta, end) =>
+        '<div class="proline"><div><b>' +
+        esc(title) +
+        "</b><small>" +
+        esc(meta) +
+        "</small></div>" +
+        end +
+        "</div>";
+      const activeRows = () => rows.filter((r) => statusOf(r) === "available");
+      const channelOptions = [
+        "Cash",
+        "Zelle",
+        "Apple Pay",
+        "Cash App",
+        "Other",
+      ];
+      function renderPro() {
+        if (!rows || tab === "Inventory") return;
+        // Do not reset an in-progress market or expense form during background refresh.
+        if (
+          panel.querySelector(".proform") &&
+          panel.dataset.tab === tab &&
+          panel.dataset.editing === "yes"
+        )
+          return;
+        panel.dataset.tab = tab;
+        panel.dataset.editing = "no";
+        const sales = ledger.filter((r) => r.kind === "sale"),
+          expenses = ledger.filter((r) => r.kind === "expense");
+        const revenue = sum(sales, (r) => r.amount),
+          outlay = sum(expenses, (r) => r.amount),
+          cost = sum(sales, (r) => r.cost || 0),
+          missing = sales.filter((r) => r.cost == null).length;
+        const available = activeRows(),
+          held = rows.filter((r) => statusOf(r) === "reserved"),
+          sold = rows.filter((r) => r.status === "sold");
+        const totals = metrics([
+          ["Sales recorded", sales.length],
+          ["Revenue", amount(revenue)],
+          ["Expenses", amount(outlay)],
+          [
+            missing ? "Profit · incomplete" : "Recorded profit",
+            missing ? "—" : amount(revenue - cost - outlay),
+          ],
+        ]);
+        const missingNote = missing
+          ? "<p>" +
+            missing +
+            " sale(s) missing item cost. Profit is hidden until costs are added.</p>"
+          : "";
+        const privacy = financeReady
+          ? privateNote
+          : "<p>Private storage unavailable. Reconnect before recording any sales or expenses.</p>";
+        if (tab === "Dashboard") {
+          panel.innerHTML =
+            "<h2>Overview</h2>" +
+            metrics([
+              ["Available", available.length],
+              ["On hold", held.length],
+              ["Sold listings", sold.length],
+              [
+                "Available list value",
+                amount(sum(available, (r) => cents(r.price))),
+              ],
+            ]) +
+            '<div class="controls"><button class="primary" data-go="Market">Record sale</button><button id="addQuick">+ New listing</button></div>' +
+            "<h3>Hold queue</h3>" +
+            (held
+              .sort((a, b) => a.holdUntil.localeCompare(b.holdUntil))
+              .map((r) =>
+                line(
+                  r.title,
+                  r.id + holdLabel(r),
+                  '<button data-release="' + esc(r.id) + '">Release</button>',
+                ),
+              )
+              .join("") ||
+              "<small>No active holds. Choose On hold in Inventory to reserve for 24 hours.</small>") +
+            "<h3>On this device</h3>" +
+            (financeReady ? totals + missingNote : "") +
+            privacy;
+        } else if (tab === "Market") {
+          const selected = rows.find((r) => r.id === marketId);
+          panel.innerHTML = "<h2>Market mode</h2>" + privacy;
+          if (!financeReady) return;
+          if (!selected) {
+            panel.innerHTML +=
+              '<input type="search" id="marketSearch" aria-label="Find an item" placeholder="Search name or item ID" value="' +
+              esc(marketSearch) +
+              '"><div id="marketRows"></div>';
+            $("#marketSearch").oninput = (e) => {
+              marketSearch = e.target.value;
+              marketList();
+            };
+            marketList();
+          } else {
+            panel.innerHTML +=
+              '<section><button id="backMarket">← All items</button><h3>' +
+              esc(selected.title) +
+              "</h3><p>" +
+              esc(selected.id) +
+              " · " +
+              statuses[statusOf(selected)] +
+              " · Listed " +
+              amount(cents(selected.price)) +
+              '</p><div class="proform"><label>Sale price<input type="number" min="0" step=".01" inputmode="decimal" id="paid" value="' +
+              esc(selected.price) +
+              '"></label><label>Item cost<input type="number" min="0" step=".01" inputmode="decimal" id="cost" placeholder="Optional"></label><label class="full">Payment<select id="method">' +
+              channelOptions.map((s) => "<option>" + s + "</option>").join("") +
+              '</select></label><label class="full">Size sold<input id="soldSize" value="' +
+              esc(selected.size.includes("/") ? "" : selected.size) +
+              '" placeholder="Optional"></label></div><label class="tick"><input type="checkbox" id="markSold" ' +
+              (selected.size.includes("/") ? "" : "checked") +
+              '>Mark entire listing sold</label><small>Leave unchecked if more units remain. A sale is logged immediately on this device. Publish the status separately.</small><button class="primary" id="sale">Record payment received</button></section>';
+          }
+        } else if (tab === "Finances") {
+          panel.innerHTML = "<h2>Finances</h2>" + privacy;
+          if (!financeReady) return;
+          const owners = ["Timi", "Daniel", "David"];
+          const balances = owners.map(
+            (name, k) =>
+              sum(
+                expenses.filter((r) => r.owner === name),
+                (r) => r.amount,
+              ) -
+              Math.floor(outlay / 3) -
+              (k < outlay % 3 ? 1 : 0),
+          );
+          panel.innerHTML +=
+            totals +
+            missingNote +
+            "<p>Known item costs · " +
+            amount(cost) +
+            "<br>Average sale · " +
+            (sales.length ? amount(Math.round(revenue / sales.length)) : "—") +
+            '</p><section><h3>Shared expense</h3><small>Operating expenses only. Enter the cost of sold clothes in Market mode to avoid counting it twice.</small><div class="proform"><label class="full">Description<input id="memo" maxlength="90"></label><label>Paid by<select id="payer">' +
+            owners.map((n) => "<option>" + n + "</option>").join("") +
+            '</select></label><label>Amount<input type="number" inputmode="decimal" step=".01" id="expenseAmount"></label><button class="full" id="expense">Log expense</button></div></section><h3>Equal expense split</h3><small>Before reimbursements · based only on this device</small>' +
+            owners
+              .map((n, k) =>
+                line(
+                  n,
+                  balances[k] > 0
+                    ? "Should receive"
+                    : balances[k] < 0
+                      ? "Owes"
+                      : "Even",
+                  amount(Math.abs(balances[k])),
+                ),
+              )
+              .join("") +
+            '<div class="controls"><button id="exportLedger">Export private CSV</button></div><h3>Transactions</h3>' +
+            (ledger
+              .map((r) =>
+                line(
+                  r.title,
+                  new Date(r.date).toLocaleDateString() +
+                    " · " +
+                    (r.kind === "sale"
+                      ? r.method +
+                        " · " +
+                        (r.size || "") +
+                        " · cost " +
+                        (r.cost == null ? "unknown" : amount(r.cost))
+                      : r.owner),
+                  "<div><b>" +
+                    (r.kind === "sale" ? "+" : "−") +
+                    amount(r.amount) +
+                    "</b><br>" +
+                    (r.kind === "sale"
+                      ? '<button data-cost="' + r.id + '">Cost</button>'
+                      : "") +
+                    '<button data-void="' +
+                    r.id +
+                    '">Void</button></div>',
+                ),
+              )
+              .join("") || "<small>No transactions yet.</small>");
+        } else {
+          const slow = available.slice().sort((a, b) => age(b) - age(a));
+          panel.innerHTML =
+            "<h2>Insights</h2><h3>Inventory age</h3>" +
+            metrics(
+              [
+                [0, 29],
+                [30, 59],
+                [60, 89],
+                [90, Infinity],
+              ].map(([a, b]) => [
+                a === 90 ? "90+ days" : a + "–" + b + " days",
+                slow.filter((r) => age(r) >= a && age(r) <= b).length,
+              ]),
+            ) +
+            "<h3>Revenue trend · this device</h3>" +
+            metrics([
+              [
+                "Last 7 days",
+                amount(
+                  sum(
+                    sales.filter(
+                      (r) => Date.now() - Date.parse(r.date) < 7 * DAY,
+                    ),
+                    (r) => r.amount,
+                  ),
+                ),
+              ],
+              [
+                "Prior 7 days",
+                amount(
+                  sum(
+                    sales.filter(
+                      (r) =>
+                        Date.now() - Date.parse(r.date) >= 7 * DAY &&
+                        Date.now() - Date.parse(r.date) < 14 * DAY,
+                    ),
+                    (r) => r.amount,
+                  ),
+                ),
+              ],
+            ]) +
+            "<h3>Sales by category</h3>" +
+            ["Tops", "Bottoms", "Outerwear"]
+              .map((cat) => {
+                const group = sales.filter((r) => r.category === cat);
+                return line(
+                  cat,
+                  group.length +
+                    " recorded sales · " +
+                    sold.filter((r) => r.category === cat).length +
+                    " sold listings",
+                  amount(sum(group, (r) => r.amount)),
+                );
+              })
+              .join("") +
+            privacy +
+            "<h3>Oldest available listings</h3>" +
+            slow
+              .slice(0, 10)
+              .map((r) =>
+                line(
+                  r.title,
+                  age(r) + " days · " + amount(cents(r.price)),
+                  '<button data-age="' + esc(r.id) + '">Edit</button>',
+                ),
+              )
+              .join("");
+        }
+      }
+      function marketList() {
+        $("#marketRows").innerHTML =
+          rows
+            .filter(
+              (r) =>
+                ["available", "reserved"].includes(statusOf(r)) &&
+                (r.id + " " + r.title)
+                  .toLowerCase()
+                  .includes(marketSearch.toLowerCase()),
+            )
+            .map(
+              (r) =>
+                '<div class="proline"><img alt="" loading="lazy" src="' +
+                esc(imageUrl(r.images.split("|")[0])) +
+                '"><div><b>' +
+                esc(r.title) +
+                "</b><small>" +
+                esc(r.id) +
+                " · " +
+                amount(cents(r.price)) +
+                " · " +
+                statuses[statusOf(r)] +
+                '</small></div><button data-sell="' +
+                esc(r.id) +
+                '">Sell</button></div>',
+            )
+            .join("") || "<p>No matching items.</p>";
+      }
+      function readMoney(s) {
+        if (!/^\d{1,7}(\.\d{1,2})?$/.test(s))
+          throw Error(
+            "Enter a nonnegative amount with up to two decimal places.",
+          );
+        return cents(s);
+      }
+      panel.oninput = (e) => {
+        if (e.target.closest(".proform") || e.target.id === "markSold")
+          panel.dataset.editing = "yes";
+      };
+      panel.onclick = async (e) => {
+        const b = e.target.closest("button");
+        if (!b || saleBusy) return;
+        const d = b.dataset;
+        try {
+          if (d.go) return chooseTab(d.go);
+          if (b.id === "addQuick" || d.age) {
+            chooseTab("Inventory");
+            return openItem(d.age ? rows.findIndex((r) => r.id === d.age) : -1);
+          }
+          if (d.release) {
+            setStatus(
+              rows.find((r) => r.id === d.release),
+              "available",
+            );
+            render();
+            return;
+          }
+          if (d.sell || b.id === "backMarket") {
+            marketId = d.sell || "";
+            panel.dataset.editing = "no";
+            renderPro();
+            return;
+          }
+          const common = {
+            id: crypto.randomUUID(),
+            date: new Date().toISOString(),
+          };
+          if (b.id === "sale") {
+            const r = rows.find((r) => r.id === marketId);
+            if (!r || !["available", "reserved"].includes(statusOf(r)))
+              throw Error(
+                "This listing is no longer available. Check inventory.",
+              );
+            const sale = {
+              ...common,
+              kind: "sale",
+              item: r.id,
+              title: r.title,
+              category: r.category,
+              amount: readMoney($("#paid").value),
+              cost:
+                $("#cost").value === "" ? null : readMoney($("#cost").value),
+              method: $("#method").value,
+              size: $("#soldSize").value.trim(),
+            };
+            const mark = $("#markSold").checked;
+            if (
+              !confirm(
+                "Record " +
+                  amount(sale.amount) +
+                  " received for " +
+                  r.title +
+                  "?" +
+                  (mark
+                    ? " Publish afterward to mark it sold."
+                    : " The listing will keep its current status."),
+              )
+            )
+              return;
+            await saveLedger([sale, ...ledger]);
+            if (mark) setStatus(r, "sold");
+            marketId = "";
+            marketSearch = "";
+            panel.dataset.editing = "no";
+            render();
+            alert(
+              mark
+                ? "Sale recorded locally. Tap Publish changes to update the store."
+                : "Sale recorded locally. Listing unchanged.",
+            );
+          } else if (b.id === "expense") {
+            const title = $("#memo").value.trim(),
+              value = readMoney($("#expenseAmount").value);
+            if (!title || !value)
+              throw Error("Enter a description and positive expense.");
+            await saveLedger([
+              {
+                ...common,
+                kind: "expense",
+                title,
+                amount: value,
+                owner: $("#payer").value,
+              },
+              ...ledger,
+            ]);
+            panel.dataset.editing = "no";
+            renderPro();
+          } else if (d.void) {
+            if (
+              confirm(
+                "Remove this local transaction? Inventory will stay unchanged.",
+              )
+            ) {
+              await saveLedger(ledger.filter((r) => r.id !== d.void));
+              renderPro();
+            }
+          } else if (d.cost) {
+            const cost = prompt("Item cost in dollars");
+            if (cost !== null) {
+              await saveLedger(
+                ledger.map((r) =>
+                  r.id === d.cost ? { ...r, cost: readMoney(cost) } : r,
+                ),
+              );
+              renderPro();
+            }
+          } else if (b.id === "exportLedger") {
+            if (
+              !confirm(
+                "Download a readable CSV containing private finances to this device?",
+              )
+            )
+              return;
+            const csv = [
+              [
+                "Date",
+                "Type",
+                "Item",
+                "Description",
+                "Size",
+                "Amount",
+                "Cost",
+                "Payment",
+                "Owner",
+              ],
+              ...ledger.map((r) => [
+                r.date,
+                r.kind,
+                r.item,
+                r.title,
+                r.size,
+                r.amount / 100,
+                r.cost == null ? "" : r.cost / 100,
+                r.method,
+                r.owner,
+              ]),
+            ]
+              .map((row) =>
+                row
+                  .map(
+                    (v) =>
+                      '"' +
+                      String(v ?? "")
+                        .replace(/^([\s]*[=+@-])/, "'$1")
+                        .replaceAll('"', '""') +
+                      '"',
+                  )
+                  .join(","),
+              )
+              .join("\r\n");
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+            a.download = "Perle-private-" + common.date.slice(0, 10) + ".csv";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+          }
+        } catch (error) {
+          alert(error.message);
+        }
+      };
+      // Nearest-neighbor classifier trained on Perle garment silhouettes. No image leaves this page.
+      const examples = [
+        [
+          "Hoodie",
+          "Outerwear",
+          20,
+          [
+            1.614, 0.0, 0.0, 0.79, 0.46, 0.0, 0.0, 0.0, 0.35, 0.91, 0.87, 0.23,
+            0.0, 0.11, 0.99, 1.0, 1.0, 0.9, 0.03, 0.42, 1.0, 1.0, 1.0, 1.0,
+            0.35, 0.66, 1.0, 1.0, 1.0, 1.0, 0.62, 0.83, 0.94, 1.0, 1.0, 0.83,
+            0.8, 0.79, 0.81, 1.0, 1.0, 0.78, 0.77, 0.2, 0.84, 1.0, 1.0, 0.73,
+            0.17,
+          ],
+        ],
+        [
+          "Button-up shirt",
+          "Tops",
+          13,
+          [
+            1.632, 0.0, 0.51, 0.71, 0.79, 0.53, 0.02, 0.31, 1.0, 1.0, 1.0, 1.0,
+            0.45, 0.82, 1.0, 1.0, 1.0, 1.0, 0.82, 0.7, 0.98, 1.0, 1.0, 0.98,
+            0.67, 0.0, 0.88, 1.0, 1.0, 0.88, 0.0, 0.0, 0.93, 1.0, 1.0, 0.95,
+            0.0, 0.0, 0.99, 1.0, 1.0, 1.0, 0.04, 0.03, 0.86, 0.97, 0.96, 0.82,
+            0.05,
+          ],
+        ],
+        [
+          "Jersey",
+          "Tops",
+          20,
+          [
+            1.692, 0.0, 0.1, 0.42, 0.4, 0.01, 0.0, 0.02, 0.44, 0.32, 0.35, 0.49,
+            0.76, 0.21, 0.49, 0.81, 0.8, 0.56, 0.52, 0.7, 0.56, 0.92, 0.97,
+            0.68, 0.09, 0.14, 0.52, 1.0, 0.98, 0.61, 0.0, 0.0, 0.63, 0.99, 0.98,
+            0.56, 0.0, 0.0, 0.48, 0.59, 0.51, 0.63, 0.01, 0.0, 0.77, 0.61, 0.5,
+            0.7, 0.11,
+          ],
+        ],
+        [
+          "T-shirt",
+          "Tops",
+          7,
+          [
+            1.571, 0.01, 0.56, 0.91, 0.89, 0.43, 0.0, 0.46, 1.0, 1.0, 1.0, 1.0,
+            0.41, 0.91, 1.0, 1.0, 1.0, 1.0, 0.84, 0.21, 1.0, 1.0, 1.0, 0.93,
+            0.12, 0.01, 1.0, 1.0, 1.0, 0.96, 0.0, 0.08, 1.0, 1.0, 1.0, 1.0,
+            0.06, 0.15, 1.0, 1.0, 1.0, 1.0, 0.2, 0.14, 0.86, 0.99, 0.95, 0.8,
+            0.21,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.756, 0.0, 0.51, 0.91, 0.91, 0.46, 0.0, 0.0, 0.81, 1.0, 1.0, 0.74,
+            0.0, 0.03, 0.98, 0.97, 1.0, 0.95, 0.01, 0.24, 1.0, 0.83, 0.89, 1.0,
+            0.18, 0.44, 1.0, 0.68, 0.75, 1.0, 0.4, 0.62, 1.0, 0.53, 0.6, 1.0,
+            0.61, 0.8, 1.0, 0.39, 0.46, 1.0, 0.8, 0.7, 0.94, 0.25, 0.32, 0.92,
+            0.73,
+          ],
+        ],
+        [
+          "Pants",
+          "Bottoms",
+          60,
+          [
+            0.706, 0.0, 0.55, 1.0, 1.0, 0.55, 0.0, 0.0, 0.82, 1.0, 1.0, 0.83,
+            0.0, 0.05, 1.0, 0.99, 0.99, 1.0, 0.06, 0.28, 1.0, 0.9, 0.87, 1.0,
+            0.29, 0.48, 1.0, 0.75, 0.76, 1.0, 0.49, 0.67, 1.0, 0.64, 0.64, 1.0,
+            0.68, 0.85, 1.0, 0.51, 0.51, 1.0, 0.85, 0.72, 0.88, 0.38, 0.39,
+            0.87, 0.72,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.629, 0.0, 0.93, 0.94, 0.95, 0.88, 0.0, 0.12, 1.0, 1.0, 1.0, 1.0,
+            0.07, 0.26, 1.0, 1.0, 1.0, 1.0, 0.24, 0.41, 1.0, 0.85, 1.0, 1.0,
+            0.39, 0.55, 1.0, 0.76, 0.91, 1.0, 0.55, 0.69, 1.0, 0.66, 0.82, 1.0,
+            0.72, 0.84, 1.0, 0.56, 0.73, 1.0, 0.86, 0.83, 0.95, 0.46, 0.64,
+            0.95, 0.87,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.647, 0.0, 0.77, 1.0, 1.0, 0.65, 0.0, 0.01, 0.96, 1.0, 1.0, 0.84,
+            0.0, 0.15, 1.0, 1.0, 1.0, 0.99, 0.04, 0.33, 1.0, 0.88, 0.98, 1.0,
+            0.23, 0.5, 1.0, 0.75, 0.86, 1.0, 0.41, 0.66, 1.0, 0.62, 0.74, 1.0,
+            0.61, 0.83, 1.0, 0.51, 0.63, 1.0, 0.79, 0.8, 0.94, 0.39, 0.52, 0.93,
+            0.76,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.61, 0.0, 0.86, 1.0, 1.0, 0.72, 0.0, 0.1, 1.0, 1.0, 1.0, 0.97,
+            0.02, 0.29, 1.0, 1.0, 1.0, 1.0, 0.2, 0.46, 1.0, 1.0, 1.0, 1.0, 0.39,
+            0.6, 1.0, 0.82, 1.0, 1.0, 0.55, 0.73, 1.0, 0.75, 1.0, 1.0, 0.7,
+            0.87, 1.0, 0.66, 0.9, 1.0, 0.85, 0.8, 0.9, 0.61, 0.82, 0.9, 0.8,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.586, 0.0, 0.86, 1.0, 1.0, 0.78, 0.0, 0.05, 1.0, 1.0, 1.0, 0.98,
+            0.02, 0.22, 1.0, 1.0, 1.0, 1.0, 0.19, 0.38, 1.0, 1.0, 1.0, 1.0,
+            0.38, 0.55, 1.0, 0.89, 1.0, 1.0, 0.56, 0.71, 1.0, 0.77, 1.0, 1.0,
+            0.72, 0.85, 1.0, 0.67, 0.98, 1.0, 0.9, 0.74, 0.88, 0.61, 0.81, 0.86,
+            0.78,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.64, 0.0, 0.8, 1.0, 1.0, 0.58, 0.0, 0.05, 0.99, 1.0, 1.0, 0.82,
+            0.0, 0.23, 1.0, 1.0, 1.0, 0.99, 0.04, 0.39, 1.0, 0.88, 1.0, 1.0,
+            0.22, 0.55, 1.0, 0.73, 0.95, 1.0, 0.4, 0.74, 1.0, 0.63, 0.85, 1.0,
+            0.6, 0.87, 1.0, 0.52, 0.74, 1.0, 0.74, 0.87, 0.98, 0.42, 0.63, 0.96,
+            0.78,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.598, 0.0, 0.88, 1.0, 1.0, 0.74, 0.0, 0.1, 1.0, 1.0, 1.0, 0.97,
+            0.01, 0.27, 1.0, 1.0, 1.0, 1.0, 0.18, 0.43, 1.0, 1.0, 1.0, 1.0,
+            0.36, 0.6, 1.0, 0.83, 1.0, 1.0, 0.55, 0.74, 1.0, 0.78, 1.0, 1.0,
+            0.7, 0.9, 1.0, 0.68, 0.9, 1.0, 0.88, 0.78, 0.89, 0.63, 0.83, 0.88,
+            0.78,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            0.69, 0.0, 0.49, 1.0, 1.0, 0.48, 0.0, 0.0, 0.79, 1.0, 1.0, 0.78,
+            0.0, 0.04, 0.98, 1.0, 1.0, 0.98, 0.04, 0.24, 1.0, 0.95, 0.95, 1.0,
+            0.24, 0.45, 1.0, 0.84, 0.85, 1.0, 0.45, 0.65, 1.0, 0.73, 0.73, 1.0,
+            0.65, 0.85, 1.0, 0.61, 0.62, 1.0, 0.83, 0.64, 0.83, 0.46, 0.46,
+            0.82, 0.64,
+          ],
+        ],
+        [
+          "Jersey",
+          "Tops",
+          25,
+          [
+            1.8, 0.09, 0.5, 0.83, 0.87, 0.66, 0.24, 0.75, 1.0, 0.96, 0.95, 1.0,
+            0.81, 0.67, 0.99, 0.83, 0.8, 1.0, 0.68, 0.16, 0.8, 0.91, 0.82, 0.89,
+            0.0, 0.0, 0.8, 1.0, 1.0, 0.93, 0.0, 0.0, 0.86, 1.0, 1.0, 1.0, 0.0,
+            0.0, 0.87, 1.0, 1.0, 1.0, 0.02, 0.0, 0.86, 1.0, 0.99, 0.83, 0.04,
+          ],
+        ],
+        [
+          "Shorts",
+          "Bottoms",
+          20,
+          [
+            1.51, 0.21, 0.89, 0.71, 0.8, 0.76, 0.0, 0.46, 1.0, 1.0, 1.0, 1.0,
+            0.08, 0.64, 1.0, 1.0, 1.0, 1.0, 0.35, 0.76, 1.0, 1.0, 1.0, 1.0,
+            0.49, 0.79, 1.0, 1.0, 1.0, 1.0, 0.6, 0.91, 1.0, 0.94, 1.0, 1.0,
+            0.76, 1.0, 1.0, 0.69, 1.0, 1.0, 0.89, 0.65, 0.83, 0.33, 0.89, 0.76,
+            0.58,
+          ],
+        ],
+        [
+          "Shorts",
+          "Bottoms",
+          50,
+          [
+            1.528, 0.0, 0.83, 0.73, 0.76, 0.7, 0.0, 0.11, 1.0, 1.0, 1.0, 0.98,
+            0.02, 0.29, 1.0, 1.0, 1.0, 1.0, 0.22, 0.46, 1.0, 1.0, 1.0, 1.0,
+            0.41, 0.62, 1.0, 1.0, 1.0, 1.0, 0.62, 0.76, 1.0, 0.92, 1.0, 1.0,
+            0.78, 0.89, 1.0, 0.68, 0.97, 1.0, 0.96, 0.43, 0.69, 0.49, 0.72,
+            0.67, 0.29,
+          ],
+        ],
+        [
+          "Pants",
+          "Bottoms",
+          15,
+          [
+            0.886, 0.04, 0.89, 0.89, 0.89, 0.53, 0.0, 0.28, 1.0, 1.0, 1.0, 0.94,
+            0.02, 0.42, 1.0, 0.99, 1.0, 1.0, 0.21, 0.57, 1.0, 0.67, 0.98, 1.0,
+            0.42, 0.68, 1.0, 0.42, 0.78, 1.0, 0.58, 0.79, 1.0, 0.23, 0.57, 1.0,
+            0.74, 0.89, 1.0, 0.06, 0.35, 1.0, 0.88, 0.98, 0.91, 0.0, 0.17, 1.0,
+            0.96,
+          ],
+        ],
+        [
+          "Polo",
+          "Tops",
+          25,
+          [
+            1.387, 0.0, 0.3, 0.88, 0.82, 0.3, 0.0, 0.3, 1.0, 0.99, 1.0, 1.0,
+            0.28, 0.77, 1.0, 0.96, 1.0, 1.0, 0.77, 0.57, 0.91, 0.91, 0.98, 0.91,
+            0.62, 0.0, 0.86, 1.0, 1.0, 0.81, 0.0, 0.0, 0.83, 1.0, 1.0, 0.82,
+            0.0, 0.0, 0.88, 1.0, 1.0, 0.84, 0.0, 0.0, 0.93, 1.0, 1.0, 0.9, 0.0,
+          ],
+        ],
+        [
+          "Polo",
+          "Tops",
+          30,
+          [
+            1.266, 0.15, 0.77, 0.88, 0.66, 0.13, 0.0, 0.61, 1.0, 1.0, 1.0, 0.9,
+            0.1, 0.54, 1.0, 1.0, 1.0, 1.0, 0.65, 0.73, 1.0, 1.0, 1.0, 0.93,
+            0.53, 0.64, 1.0, 1.0, 1.0, 0.62, 0.0, 0.69, 1.0, 1.0, 1.0, 0.66,
+            0.0, 0.71, 1.0, 1.0, 1.0, 0.69, 0.0, 0.77, 1.0, 1.0, 1.0, 0.71, 0.0,
+          ],
+        ],
+        [
+          "Polo",
+          "Tops",
+          20,
+          [
+            1.415, 0.0, 0.41, 0.88, 0.84, 0.37, 0.0, 0.35, 1.0, 1.0, 1.0, 1.0,
+            0.34, 0.87, 1.0, 1.0, 1.0, 1.0, 0.86, 0.34, 1.0, 1.0, 1.0, 1.0,
+            0.37, 0.05, 1.0, 1.0, 1.0, 1.0, 0.05, 0.09, 1.0, 1.0, 1.0, 1.0,
+            0.07, 0.12, 1.0, 1.0, 1.0, 1.0, 0.13, 0.19, 1.0, 1.0, 1.0, 1.0,
+            0.22,
+          ],
+        ],
+        [
+          "Jersey",
+          "Tops",
+          40,
+          [
+            1.811, 0.28, 0.85, 0.79, 0.46, 0.57, 0.13, 0.84, 1.0, 1.0, 1.0, 1.0,
+            0.72, 0.92, 0.99, 0.99, 1.0, 1.0, 0.97, 0.47, 1.0, 1.0, 1.0, 1.0,
+            0.88, 0.55, 1.0, 1.0, 1.0, 1.0, 0.67, 0.65, 1.0, 1.0, 1.0, 1.0,
+            0.73, 0.73, 1.0, 1.0, 1.0, 1.0, 0.8, 0.24, 0.35, 0.59, 0.99, 0.83,
+            0.7,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          50,
+          [
+            1.319, 0.0, 0.77, 0.87, 0.9, 0.45, 0.0, 0.03, 0.98, 1.0, 1.0, 0.72,
+            0.0, 0.21, 1.0, 0.98, 1.0, 0.92, 0.0, 0.36, 1.0, 0.48, 0.83, 1.0,
+            0.13, 0.5, 1.0, 0.3, 0.6, 1.0, 0.4, 0.67, 1.0, 0.22, 0.42, 1.0,
+            0.58, 0.85, 1.0, 0.15, 0.53, 1.0, 0.8, 1.0, 1.0, 0.36, 0.66, 1.0,
+            0.8,
+          ],
+        ],
+        [
+          "Pants",
+          "Bottoms",
+          50,
+          [
+            1.429, 0.0, 0.65, 0.86, 0.93, 0.27, 0.0, 0.0, 0.93, 1.0, 1.0, 0.58,
+            0.0, 0.06, 1.0, 1.0, 1.0, 0.73, 0.0, 0.15, 1.0, 0.75, 1.0, 0.89,
+            0.0, 0.31, 1.0, 0.58, 0.88, 1.0, 0.11, 0.54, 1.0, 0.58, 0.75, 1.0,
+            0.44, 0.79, 1.0, 0.47, 0.69, 1.0, 0.77, 0.74, 0.93, 0.33, 0.62,
+            0.86, 0.71,
+          ],
+        ],
+        [
+          "Jeans",
+          "Bottoms",
+          60,
+          [
+            1.364, 0.0, 0.65, 1.0, 1.0, 0.45, 0.0, 0.0, 0.88, 1.0, 1.0, 0.75,
+            0.0, 0.05, 1.0, 0.97, 1.0, 0.97, 0.02, 0.22, 1.0, 0.82, 0.85, 1.0,
+            0.18, 0.4, 1.0, 0.72, 0.68, 1.0, 0.4, 0.58, 1.0, 0.64, 0.56, 1.0,
+            0.6, 0.76, 1.0, 0.56, 0.48, 1.0, 0.8, 0.88, 1.0, 0.46, 0.38, 1.0,
+            0.84,
+          ],
+        ],
+        [
+          "Pants",
+          "Bottoms",
+          50,
+          [
+            1.36, 0.0, 0.58, 0.86, 0.88, 0.38, 0.0, 0.0, 0.94, 1.0, 1.0, 0.71,
+            0.0, 0.06, 1.0, 1.0, 1.0, 0.89, 0.0, 0.21, 1.0, 0.82, 0.97, 1.0,
+            0.11, 0.35, 1.0, 0.65, 0.82, 1.0, 0.27, 0.53, 1.0, 0.56, 0.7, 1.0,
+            0.52, 0.75, 1.0, 0.52, 0.58, 1.0, 0.76, 0.76, 0.97, 0.44, 0.5, 0.97,
+            0.79,
+          ],
+        ],
+      ];
+      const palette = {
+        Black: [30, 30, 32],
+        Navy: [36, 43, 72],
+        Charcoal: [69, 68, 67],
+        Grey: [138, 138, 136],
+        "Light grey": [195, 195, 195],
+        Blue: [69, 105, 152],
+        "Light blue": [148, 175, 201],
+        White: [235, 235, 235],
+        Red: [194, 36, 50],
+        Green: [50, 108, 74],
+        Tan: [186, 154, 114],
+        Brown: [107, 79, 52],
+        Pink: [224, 139, 163],
+        Purple: [115, 78, 145],
+        Yellow: [215, 184, 54],
+        Orange: [209, 102, 46],
+      };
+      function classify(image) {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 96;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, 96, 96);
+        ctx.drawImage(image, 0, 0, 96, 96);
+        const pixels = ctx.getImageData(0, 0, 96, 96).data;
+        const points = [],
+          colors = {};
+        let x0 = 96,
+          y0 = 96,
+          x1 = 0,
+          y1 = 0;
+        for (let n = 0; n < 96 * 96; n++) {
+          const rgb = Array.from(pixels.slice(n * 4, n * 4 + 3));
+          if (Math.min(...rgb) >= 218) continue;
+          const x = n % 96,
+            y = Math.floor(n / 96);
+          x0 = Math.min(x, x0);
+          x1 = Math.max(x + 1, x1);
+          y0 = Math.min(y, y0);
+          y1 = Math.max(y + 1, y1);
+          points.push([x, y]);
+          let best = Infinity,
+            name = "";
+          for (const [shade, ref] of Object.entries(palette)) {
+            const dist = rgb.reduce((v, c, j) => v + (c - ref[j]) ** 2, 0);
+            if (dist < best) {
+              name = shade;
+              best = dist;
+            }
+          }
+          colors[name] = (colors[name] || 0) + 1;
+        }
+        if (points.length < 280 || points.length > 8200)
+          throw Error(
+            "Use a single garment centered on a plain white background.",
+          );
+        const w = x1 - x0,
+          h = y1 - y0,
+          features = [w / h, ...Array(48).fill(0)];
+        for (const [x, y] of points)
+          features[
+            1 +
+              Math.floor(((y - y0) * 8) / h) * 6 +
+              Math.floor(((x - x0) * 6) / w)
+          ] += 48 / (w * h);
+        const matches = examples
+          .map(([kind, cat, price, f]) => ({
+            kind,
+            cat,
+            price,
+            d: f.reduce(
+              (s, v, j) => s + (v - features[j]) ** 2 * (j ? 1 : 4),
+              0,
+            ),
+          }))
+          .sort((a, b) => a.d - b.d);
+        const hints = $("#hints").value.trim();
+        const override = [
+          ["hoodie", "Hoodie", "Outerwear"],
+          ["jacket", "Jacket", "Outerwear"],
+          ["shorts", "Shorts", "Bottoms"],
+          ["jeans|denim", "Jeans", "Bottoms"],
+          ["cargo|pants|trousers", "Pants", "Bottoms"],
+          ["jersey", "Jersey", "Tops"],
+          ["polo", "Polo", "Tops"],
+          ["tee|t-shirt", "T-shirt", "Tops"],
+          ["shirt", "Shirt", "Tops"],
+        ].find(([pattern]) =>
+          new RegExp("\\b(" + pattern + ")\\b", "i").test(hints),
+        );
+        const kind = override?.[1] || matches[0].kind,
+          category = override?.[2] || matches[0].cat;
+        const color =
+          Object.keys(palette).find((k) =>
+            new RegExp("\\b" + k + "\\b", "i").test(hints),
+          ) || Object.keys(colors).sort((a, b) => colors[b] - colors[a])[0];
+        const similar = matches.filter((r) => r.kind === kind);
+        const comps = (
+          similar.length ? similar : matches.filter((r) => r.cat === category)
+        )
+          .slice(0, 3)
+          .map((i) => i.price)
+          .sort((a, b) => a - b);
+        const price = Math.round(
+          (comps[Math.floor(comps.length / 2)] +
+            comps[Math.floor((comps.length - 1) / 2)]) /
+            2,
+        );
+        const title = hints
+          ? [
+              new RegExp(color, "i").test(hints) ? "" : color,
+              hints,
+              override ? "" : kind,
+            ]
+              .filter(Boolean)
+              .join(" ")
+          : color + " " + kind;
+        const pairing =
+          category === "Bottoms"
+            ? "a relaxed graphic tee and low-top sneakers"
+            : category === "Outerwear"
+              ? "a plain tee and wide-leg denim"
+              : "loose denim and a neutral sneaker";
+        return {
+          title,
+          category,
+          price,
+          notes: title + ". Style with " + pairing + ".",
+          info:
+            comps.length +
+            " comparable Perle asking price(s). Confirm color, style, measurements and condition.",
+        };
+      }
+      let suggestion = null,
+        generation = 0;
+      function resetSuggestion() {
+        generation++;
+        suggestion = null;
+        $("#suggestion").textContent = "";
+        $("#applyDraft").hidden = true;
+        $("#draftPhoto").disabled = false;
+      }
+      $("#photos").onchange = $("#hints").oninput = resetSuggestion;
+      $("#draftPhoto").onclick = async () => {
+        resetSuggestion();
+        const file = $("#photos").files[0],
+          index = generation;
+        if (!file && edit < 0) {
+          $("#suggestion").textContent = "Choose a photo above first.";
+          return;
+        }
+        const image = new Image();
+        if (!file) image.crossOrigin = "anonymous";
+        const src = file
+          ? URL.createObjectURL(file)
+          : imageUrl(rows[edit].images.split("|")[0]);
+        $("#draftPhoto").disabled = true;
+        try {
+          image.src = src;
+          await image.decode();
+          if (index !== generation) return;
+          suggestion = classify(image);
+          $("#suggestion").textContent =
+            suggestion.title +
+            " · " +
+            suggestion.category +
+            " · $" +
+            suggestion.price +
+            "\n" +
+            suggestion.notes +
+            "\n" +
+            suggestion.info;
+          $("#applyDraft").hidden = false;
+        } catch (e) {
+          if (index === generation)
+            $("#suggestion").textContent =
+              e.message + " Try a bright, front-facing photo.";
+        } finally {
+          if (file) URL.revokeObjectURL(src);
+          if (index === generation) $("#draftPhoto").disabled = false;
+        }
+      };
+      $("#applyDraft").onclick = () => {
+        if (!suggestion) return;
+        for (const k of ["title", "category", "price", "notes"])
+          field(k).value = suggestion[k];
+        field("title").focus();
+        $("#suggestion").textContent =
+          "Applied to this form. Review before saving.";
+        $("#applyDraft").hidden = true;
+      };
+
+      let lastClock = Date.now();
+      function tickHolds() {
+        if (
+          !rows ||
+          !head ||
+          busy ||
+          $("dialog").open ||
+          document.hidden ||
+          $("main").hidden
+        )
+          return;
+        const now = Date.now();
+        if (
+          rows.some(
+            (r) =>
+              r.status === "reserved" &&
+              Date.parse(r.holdUntil) > lastClock &&
+              Date.parse(r.holdUntil) <= now,
+          )
+        )
+          render();
+        lastClock = now;
+      }
+      setInterval(tickHolds, 10000);
+      document.addEventListener("visibilitychange", tickHolds);
     </script>
   </body>
 </html>

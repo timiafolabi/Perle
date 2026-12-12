@@ -115,6 +115,7 @@ function csvRowsToItems(rows) {
   if (!rows.length) throw new Error("CSV format error: file is empty.");
 
   const header = rows[0].map((h) => h.trim());
+  if(header.at(-1)==="holdUntil")requiredHeader.push("holdUntil");
   const ok =
     requiredHeader.length === header.length &&
     requiredHeader.every((name, idx) => header[idx] === name);
@@ -137,7 +138,7 @@ function csvRowsToItems(rows) {
       ...raw,
       category: normalizeCategory(raw.category),
       price: Number(raw.price),
-      status: raw.status.toLowerCase(),
+      status: raw.status.toLowerCase()==="reserved"&&Date.parse(raw.holdUntil)<=Date.now()?"available":raw.status.toLowerCase(),
       images: raw.images
         ? raw.images
             .split("|")
@@ -161,7 +162,7 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 const page = document.body.dataset.page,
   params = new URLSearchParams(location.search);
-const shop = "catalog.html?v=status8",
+const shop = "catalog.html?v=pro11",
   ig = "https://www.instagram.com/perlethriftedgoods/";
 const escapeText = (s) =>
   String(s)
@@ -233,7 +234,7 @@ function pic(i, n = 0, lazy = true) {
 function availability(i, explain = false) {
   if (i.status === "available") return "";
   const hold = i.status === "reserved";
-  const message = hold ? "Reserved for another shopper. Check back later." : "This piece is no longer available.";
+  const message = hold ? (Date.parse(i.holdUntil) ? "On hold until "+escapeText(new Date(i.holdUntil).toLocaleString())+".":"Reserved for another shopper. Check back later.") : "This piece is no longer available.";
   return `<span class="availability ${i.status}"><b>${hold ? "On hold" : "Sold"}</b>${explain ? "<span>"+message+"</span>" : ""}</span>`;
 }
 function grid(list) {
@@ -617,7 +618,7 @@ function preview(i) {
     $("#add").disabled = !!sizes.length && !size;
     $("#add").onclick = () => {
       if (added) {
-        location.href = "cart.html?v=status8";
+        location.href = "cart.html?v=pro11";
         return;
       }
       bag = bag.filter((b) => b.id !== i.id).concat({ id: i.id, size });
@@ -673,7 +674,7 @@ function cart() {
   $("#dm").onclick = $("#share").onclick = (e) => {
     const missing = bag.find((b) => options(find(b.id)).length && !b.size);
     if (missing) return preview(find(missing.id));
-    const url = new URL("cart.html?v=status8", location);
+    const url = new URL("cart.html?v=pro11", location);
     url.searchParams.set(
       "items",
       bag.map((b) => b.id + (b.size ? ":" + b.size : "")).join("|"),
@@ -947,7 +948,7 @@ function studio() {
   };
   $("#shareLook").onclick = (e) =>
     copy(
-      new URL("index.html?v=status8&look=" + current.id + "#studio", location)
+      new URL("index.html?v=pro11&look=" + current.id + "#studio", location)
         .href,
       e.target,
     );
@@ -1019,6 +1020,14 @@ async function start() {
   } catch {
     looks = [];
   }
+  const expiry=items.filter(i=>i.status==="reserved").map(i=>Date.parse(i.holdUntil)).filter(Number.isFinite)
+  if(expiry.length){
+    const due=Math.min(...expiry)
+    const release=()=>{if(!document.hidden && Date.now()>=due)location.reload()}
+    document.addEventListener("visibilitychange",release)
+    window.addEventListener("pageshow",release)
+    setInterval(release,10000)
+  }
   stock = items.filter((i) => i.status !== "sold");
   restore();
   if (page === "cart" && params.has("items")) {
@@ -1042,7 +1051,7 @@ async function start() {
         persist();
       }
     }
-    history.replaceState(null, "", "cart.html?v=status8");
+    history.replaceState(null, "", "cart.html?v=pro11");
   }
   if (page === "index") home();
   else if (page === "catalog" || page === "recently-sold")
