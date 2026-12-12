@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>Perle · Stockroom</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1120px;
+        margin: auto;
+        padding: 30px 5%;
+        background: #fffaf4;
+        color: #2c191e;
+        font:
+          15px/1.5 Arial,
+          sans-serif;
+      }
+      h1,
+      h2 {
+        font: italic bold 56px/0.96 Georgia;
+        letter-spacing: -0.06em;
+        margin: 16px 0;
+      }
+      h2 {
+        font-size: 32px;
+      }
+      section,
+      aside,
+      dialog {
+        background: #fbe0e9;
+        border: 0;
+        padding: 24px;
+        border-radius: 16px;
+        color: inherit;
+      }
+      button,
+      input,
+      select,
+      textarea,
+      .btn {
+        font: inherit;
+        color: inherit;
+        padding: 10px 14px;
+        border: 1px solid #daccc7;
+        border-radius: 8px;
+        background: white;
+        max-width: 100%;
+      }
+      button,
+      .btn {
+        border-radius: 30px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button:hover,
+      .btn:hover {
+        border-color: #2c191e;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+      .primary,
+      .btn {
+        color: white;
+        background: #2c191e;
+      }
+      a {
+        color: inherit;
+      }
+      .controls,
+      article {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      article {
+        border-bottom: 1px solid #ddcdc6;
+        padding: 12px 0;
+      }
+      article img {
+        width: 70px;
+        height: 80px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+      }
+      article div,
+      .grow {
+        flex: 1;
+        min-width: 140px;
+      }
+      small {
+        display: block;
+        color: #70505d;
+      }
+      #summary {
+        position: sticky;
+        top: 0;
+        background: #fffaf4;
+        padding: 16px 0;
+        z-index: 1;
+      }
+      #notice {
+        font-weight: bold;
+      }
+      dialog {
+        width: min(95%, 630px);
+        max-height: 92vh;
+      }
+      dialog::backdrop {
+        background: #2c191e88;
+      }
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      #login {
+        max-width: 720px;
+        margin: 40px auto;
+      }
+      section {
+        margin-top: 16px;
+      }
+      .pose {
+        width: 72px;
+        aspect-ratio: 3/4;
+        background-size: 400% 300%;
+        flex: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 550px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+        article div {
+          min-width: 55%;
+        }
+        h1 {
+          font-size: 44px;
+        }
+        #summary {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <small>PERLE &nbsp; / &nbsp; OWNER TOOLS</small>
+    <h1>Stockroom</h1>
+    <section id="download">
+      <h2>Your local dashboard</h2>
+      <p>
+        Download this dashboard, then open the saved HTML file in Chrome or
+        Edge. Only a GitHub account with write access to timiafolabi/Perle can
+        publish.
+      </p>
+      <a href="owner.html?v=studio5" class="btn" download="Perle-Stockroom.html"
+        >Download Stockroom</a
+      >
+    </section>
+    <section id="login" hidden>
+      <h2>Connect to Perle</h2>
+      <p>
+        Use a
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href="https://github.com/settings/personal-access-tokens/new"
+          >fine-grained GitHub token</a
+        >. Select only <b>timiafolabi/Perle</b>, choose a short expiration and
+        give <b>Contents</b> read and write access. Leave all other optional
+        permissions off.
+      </p>
+      <p>
+        Use this file on your own device. The token goes only to GitHub’s API
+        and stays in memory until you close or reload. Never send it in chat.
+      </p>
+      <div class="controls">
+        <input
+          class="grow"
+          type="password"
+          id="key"
+          placeholder="GitHub token"
+          autocomplete="off"
+          aria-label="GitHub token"
+        /><button class="primary" id="connect">Connect</button>
+      </div>
+    </section>
+    <p id="notice" role="status"></p>
+    <main hidden>
+      <div class="controls" id="summary">
+        <b class="grow" id="stats"></b><button id="undo">Discard drafts</button
+        ><button id="publish" class="primary">Publish</button
+        ><button id="exit">Disconnect</button>
+      </div>
+      <div class="controls">
+        <input
+          class="grow"
+          id="search"
+          type="search"
+          placeholder="Search title or ID"
+        /><select id="filter" aria-label="Status"></select
+        ><button id="new" class="primary">+ New item</button
+        ><button id="mode">Model previews</button>
+      </div>
+      <p id="help">
+        Edit a status, then publish. Holds stay active until you release them.
+        Hidden listings stay in the repository but disappear from the shop. All
+        uploaded images and listing details are public.
+      </p>
+      <div id="list"></div>
+    </main>
+    <dialog>
+      <h2>Item details</h2>
+      <form>
+        <label class="full"
+          >Title<input required name="title" maxlength="100"
+        /></label>
+        <label
+          >Price in dollars<input
+            required
+            type="number"
+            name="price"
+            min="0"
+            step=".01"
+        /></label>
+        <label>Status<select name="status"></select></label>
+        <label
+          >Category<select name="category">
+            <option>Tops</option>
+            <option>Bottoms</option>
+            <option>Outerwear</option>
+          </select></label
+        >
+        <label
+          >Condition<select name="condition">
+            <option>New</option>
+            <option>Very Good</option>
+            <option>Good</option>
+            <option>Fair</option>
+          </select></label
+        >
+        <label>Size (e.g. M or S/M/L/XL)<input required name="size" /></label>
+        <label
+          >Fits like<input name="fitsLike" placeholder="Same as size"
+        /></label>
+        <label
+          >Audience<select name="audience">
+            <option>unisex</option>
+            <option>mens</option>
+            <option>womens</option>
+          </select></label
+        >
+        <label
+          >Listing date<input required type="date" name="createdAt"
+        /></label>
+        <label class="full"
+          >Notes<textarea name="notes" maxlength="1200"></textarea>
+        </label>
+        <label class="full"
+          >Product photos · up to 6, first is cover. Selecting files replaces
+          previous photos.<input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            id="photos"
+            multiple
+        /></label>
+        <small class="full"
+          >Use a new listing for different clothes. Existing model previews are
+          tied to the item ID.</small
+        >
+        <div class="controls full">
+          <button class="primary" type="submit">Save draft</button
+          ><button type="button" id="cancel">Cancel</button
+          ><span id="issue"></span>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let cell = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i += 1) {
+          const ch = text[i];
+          if (ch === '"') {
+            if (inQuotes && text[i + 1] === '"') {
+              cell += '"';
+              i += 1;
+            } else inQuotes = !inQuotes;
+            continue;
+          }
+          if (ch === "," && !inQuotes) {
+            row.push(cell);
+            cell = "";
+            continue;
+          }
+          if ((ch === "\n" || ch === "\r") && !inQuotes) {
+            if (ch === "\r" && text[i + 1] === "\n") i += 1;
+            row.push(cell);
+            cell = "";
+            if (row.some((v) => v.trim() !== "")) rows.push(row);
+            row = [];
+            continue;
+          }
+          cell += ch;
+        }
+
+        if (cell.length || row.length) {
+          row.push(cell);
+          if (row.some((v) => v.trim() !== "")) rows.push(row);
+        }
+
+        if (inQuotes) throw new Error("CSV format error: unmatched quote.");
+        return rows;
+      }
+
+      const $ = (s) => document.querySelector(s),
+        api = "https://api.github.com/repos/timiafolabi/Perle/",
+        raw = "https://raw.githubusercontent.com/timiafolabi/Perle/";
+      const statuses = {
+        available: "Available",
+        reserved: "On hold",
+        sold: "Sold",
+        hidden: "Hidden",
+      };
+      const choices = Object.entries(statuses)
+        .map(([k, v]) => '<option value="' + k + '">' + v + "</option>")
+        .join("");
+      const form = $("form"),
+        field = (k) => form.elements.namedItem(k);
+      field("status").innerHTML = choices;
+      $("#filter").innerHTML =
+        '<option value="">All statuses</option>' + choices;
+      let token = "",
+        head,
+        tree,
+        columns,
+        rows,
+        looks,
+        backup,
+        models = false,
+        edit,
+        dirty = false,
+        uploads = new Map();
+      function say(s) {
+        $("#notice").textContent = s;
+      }
+      function esc(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll('"', "&quot;");
+      }
+      if (location.protocol === "file:") {
+        $("#download").hidden = true;
+        $("#login").hidden = false;
+      }
+      async function request(path, body, method = "POST") {
+        const r = await fetch(api + path, {
+          method: body ? method : "GET",
+          cache: "no-store",
+          redirect: "error",
+          headers: {
+            Authorization: "Bearer " + token,
+            Accept: "application/vnd.github+json",
+            ...(body ? { "Content-Type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        if (!r.ok)
+          throw Error(
+            "GitHub " +
+              r.status +
+              " · " +
+              (r.status === 401 || r.status === 403
+                ? "Check your token and repository permissions."
+                : (await r.json()).message),
+          );
+        return r.json();
+      }
+      async function file(path) {
+        const r = await request("contents/" + path + "?ref=" + head);
+        return new TextDecoder().decode(
+          Uint8Array.from(atob(r.content), (c) => c.charCodeAt(0)),
+        );
+      }
+      $("#connect").onclick = async () => {
+        if (location.protocol !== "file:") return;
+        token = $("#key").value.trim();
+        $("#key").value = "";
+        if (!token) return say("Enter your token first.");
+        $("#connect").disabled = true;
+        say("Checking GitHub…");
+        try {
+          const repo = await request("");
+          if (!repo.permissions?.push)
+            throw Error("Use a GitHub account with write access to Perle.");
+          const commit = await request("commits/main");
+          head = commit.sha;
+          tree = commit.commit.tree.sha;
+          const csv = parseCsv(await file("data/items.csv"));
+          columns = csv.shift();
+          rows = csv.map((r) =>
+            Object.fromEntries(columns.map((k, n) => [k, r[n]])),
+          );
+          looks = JSON.parse(await file("data/looks.json"));
+          backup = JSON.stringify([rows, looks]);
+          $("#login").hidden = true;
+          $("main").hidden = false;
+          say("Connected to main · " + head.slice(0, 7));
+          render();
+        } catch (e) {
+          token = "";
+          say(e.message);
+        } finally {
+          $("#connect").disabled = false;
+        }
+      };
+      function imageUrl(path) {
+        return uploads.get(path)?.url || raw + head + "/" + path;
+      }
+      function render() {
+        dirty = JSON.stringify([rows, looks]) !== backup;
+        $("#publish").disabled = $("#undo").disabled = !dirty;
+        $("#publish").textContent = dirty ? "Publish changes" : "Up to date";
+        $("#stats").textContent = Object.keys(statuses)
+          .map(
+            (k) =>
+              rows.filter((r) => r.status === k).length + " " + statuses[k],
+          )
+          .join(" · ");
+        const q = $("#search").value.toLowerCase();
+        $("#mode").textContent = models ? "Inventory" : "Model previews";
+        $("#filter").hidden = $("#new").hidden = models;
+        $("#help").hidden = models;
+        $("#list").innerHTML = models
+          ? "<p>Disable a look to remove it from Build a fit and product previews. The source files remain in GitHub.</p>" +
+            looks
+              .map((l, k) => {
+                const names = l.ids
+                  .map((id) => rows.find((r) => r.id === id)?.title || id)
+                  .join(" + ");
+                if (!(names + " " + l.ids.join(" ")).toLowerCase().includes(q))
+                  return "";
+                return `<article><span class="pose" style="background-image:url('${raw + head}/assets/studio/${Number(l.file)}.webp');background-position:0 ${Number(l.row) * 50}%"></span><div>Look ${k + 1} · ${esc(names)}<small>${l.enabled ? "Enabled" : "Disabled"}</small></div><button data-look="${k}">${l.enabled ? "Take down" : "Restore"}</button></article>`;
+              })
+              .join("")
+          : rows
+              .map((r, k) => {
+                if (
+                  !(r.id + " " + r.title).toLowerCase().includes(q) ||
+                  ($("#filter").value && $("#filter").value !== r.status)
+                )
+                  return "";
+                return `<article><img loading="lazy" alt="" src="${esc(imageUrl(r.images.split("|")[0]))}"><div><b>${esc(r.title)}</b><small>${esc(r.id)} · $${esc(r.price)} · ${esc(r.size)}</small></div><select aria-label="Status of ${esc(r.id)}" data-k="${k}">${choices.replace('value="' + r.status + '"', 'selected value="' + r.status + '"')}</select><button data-edit="${k}">Edit</button></article>`;
+              })
+              .join("");
+      }
+      $("#search").oninput = $("#filter").onchange = render;
+      $("#mode").onclick = () => {
+        models = !models;
+        $("#search").value = "";
+        render();
+      };
+      $("#list").onchange = (e) => {
+        if (e.target.dataset.k !== undefined) {
+          rows[e.target.dataset.k].status = e.target.value;
+          render();
+        }
+      };
+      $("#list").onclick = (e) => {
+        const { look, edit } = e.target.dataset;
+        if (look !== undefined) {
+          looks[look].enabled = !looks[look].enabled;
+          render();
+        }
+        if (edit !== undefined) openItem(Number(edit));
+      };
+      function openItem(k) {
+        edit = k;
+        form.reset();
+        $("#issue").textContent = "";
+        const r = rows[k] || {
+          createdAt: new Date().toISOString().slice(0, 10),
+        };
+        for (const key of columns)
+          if (field(key) && r[key] != null) field(key).value = r[key];
+        $("#photos").required = k < 0;
+        $("dialog").showModal();
+      }
+      $("#new").onclick = () => openItem(-1);
+      $("#cancel").onclick = () => $("dialog").close();
+      async function photo(file) {
+        const image = await createImageBitmap(file);
+        const scale = Math.min(1, 1800 / Math.max(image.width, image.height));
+        const c = document.createElement("canvas");
+        c.width = image.width * scale;
+        c.height = image.height * scale;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(image, 0, 0, c.width, c.height);
+        image.close();
+        const blob = await new Promise((resolve) =>
+          c.toBlob(resolve, "image/jpeg", 0.9),
+        );
+        return {
+          url: URL.createObjectURL(blob),
+          content: await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.readAsDataURL(blob);
+          }),
+        };
+      }
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const r = {
+          ...(rows[edit] || {
+            id:
+              "ptg-" +
+              String(
+                Math.max(
+                  0,
+                  ...rows.map((r) => Number(r.id.split("-")[1]) || 0),
+                ) + 1,
+              ).padStart(4, "0"),
+            featured: "false",
+          }),
+          ...Object.fromEntries(new FormData(form)),
+        };
+        const files = [...$("#photos").files];
+        if (files.length > 6)
+          return ($("#issue").textContent = "Select up to six photos.");
+        if (!r.title.trim() || !r.size.trim())
+          return ($("#issue").textContent = "Enter title and size.");
+        r.fitsLike = r.fitsLike || r.size;
+        const index = edit;
+        try {
+          form.inert = true;
+          if (files.length) {
+            const paths = [];
+            for (const f of files) {
+              const path =
+                "assets/items/" + r.id + "-" + crypto.randomUUID() + ".jpg";
+              uploads.set(path, await photo(f));
+              paths.push(path);
+            }
+            r.images = paths.join("|");
+          }
+          if (!$("dialog").open) return;
+          if (index < 0) rows.unshift(r);
+          else rows[index] = r;
+          $("dialog").close();
+          $("#search").value = $("#filter").value = "";
+          render();
+        } catch (e) {
+          $("#issue").textContent = "Use valid JPEG, PNG or WebP images.";
+        } finally {
+          form.inert = false;
+        }
+      };
+      function clearPhotos() {
+        for (const p of uploads.values()) URL.revokeObjectURL(p.url);
+        uploads.clear();
+      }
+      $("#undo").onclick = () => {
+        if (confirm("Discard all unpublished edits?")) {
+          [rows, looks] = JSON.parse(backup);
+          clearPhotos();
+          render();
+          say("Drafts discarded.");
+        }
+      };
+      $("#exit").onclick = () => {
+        if (!dirty || confirm("Disconnect and discard unpublished edits?")) {
+          dirty = false;
+          token = "";
+          location.reload();
+        }
+      };
+      window.onbeforeunload = (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = true;
+        }
+      };
+      $("#publish").onclick = async () => {
+        if (
+          !dirty ||
+          !confirm("Publish all drafts to the public Perle storefront?")
+        )
+          return;
+        $("main").inert = true;
+        window.scrollTo(0, 0);
+        say("Checking for other edits…");
+        try {
+          if ((await request("commits/main")).sha !== head)
+            throw Error(
+              "The repository changed. Reload and reapply your edits to avoid overwriting them.",
+            );
+          const entries = [];
+          const used = new Set(rows.flatMap((r) => r.images.split("|")));
+          for (const [path, p] of uploads)
+            if (used.has(path)) {
+              say("Uploading " + path.split("/").pop());
+              const blob = await request("git/blobs", {
+                content: p.content,
+                encoding: "base64",
+              });
+              entries.push({
+                path,
+                mode: "100644",
+                type: "blob",
+                sha: blob.sha,
+              });
+            }
+          const csv =
+            [
+              columns.join(","),
+              ...rows.map((r) =>
+                columns
+                  .map(
+                    (k) => '"' + String(r[k] ?? "").replaceAll('"', '""') + '"',
+                  )
+                  .join(","),
+              ),
+            ].join("\n") + "\n";
+          const [oldItems, oldLooks] = JSON.parse(backup);
+          if (JSON.stringify(oldItems) !== JSON.stringify(rows))
+            entries.push({
+              path: "data/items.csv",
+              mode: "100644",
+              type: "blob",
+              content: csv,
+            });
+          if (JSON.stringify(oldLooks) !== JSON.stringify(looks))
+            entries.push({
+              path: "data/looks.json",
+              mode: "100644",
+              type: "blob",
+              content: JSON.stringify(looks, null, 2) + "\n",
+            });
+          const next = await request("git/trees", {
+            base_tree: tree,
+            tree: entries,
+          });
+          const commit = await request("git/commits", {
+            message: "Update Perle inventory and styling from Stockroom",
+            tree: next.sha,
+            parents: [head],
+          });
+          await request(
+            "git/refs/heads/main",
+            { sha: commit.sha, force: false },
+            "PATCH",
+          );
+          tree = next.sha;
+          head = commit.sha;
+          backup = JSON.stringify([rows, looks]);
+          clearPhotos();
+          render();
+          say(
+            "Saved to GitHub · " +
+              head.slice(0, 7) +
+              ". Allow time for Pages to update.",
+          );
+        } catch (e) {
+          say(e.message + " Check GitHub before retrying.");
+        } finally {
+          $("main").inert = false;
+        }
+      };
+    </script>
+  </body>
+</html>

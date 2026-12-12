@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "file": 0,
+    "row": 0,
+    "ids": [
+      "ptg-0001",
+      "ptg-0005"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 2,
+    "file": 0,
+    "row": 1,
+    "ids": [
+      "ptg-0018",
+      "ptg-0006"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 3,
+    "file": 0,
+    "row": 2,
+    "ids": [
+      "ptg-0003",
+      "ptg-0007"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 4,
+    "file": 1,
+    "row": 0,
+    "ids": [
+      "ptg-0002",
+      "ptg-0008"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 5,
+    "file": 1,
+    "row": 1,
+    "ids": [
+      "ptg-0004",
+      "ptg-0009"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 6,
+    "file": 1,
+    "row": 2,
+    "ids": [
+      "ptg-0014",
+      "ptg-0010"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 7,
+    "file": 2,
+    "row": 0,
+    "ids": [
+      "ptg-0019",
+      "ptg-0011"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 8,
+    "file": 2,
+    "row": 1,
+    "ids": [
+      "ptg-0021",
+      "ptg-0012"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 9,
+    "file": 2,
+    "row": 2,
+    "ids": [
+      "ptg-0001",
+      "ptg-0013"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 10,
+    "file": 3,
+    "row": 0,
+    "ids": [
+      "ptg-0018",
+      "ptg-0015"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 11,
+    "file": 3,
+    "row": 1,
+    "ids": [
+      "ptg-0004",
+      "ptg-0016"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 12,
+    "file": 3,
+    "row": 2,
+    "ids": [
+      "ptg-0002",
+      "ptg-0017"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 13,
+    "file": 4,
+    "row": 0,
+    "ids": [
+      "ptg-0014",
+      "ptg-0022"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 14,
+    "file": 4,
+    "row": 1,
+    "ids": [
+      "ptg-0019",
+      "ptg-0023"
+    ],
+    "enabled": true
+  },
+  {
+    "id": 15,
+    "file": 4,
+    "row": 2,
+    "ids": [
+      "ptg-0003",
+      "ptg-0024"
+    ],
+    "enabled": true
+  }
+]

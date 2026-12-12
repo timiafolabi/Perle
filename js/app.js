@@ -161,7 +161,7 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 const page = document.body.dataset.page,
   params = new URLSearchParams(location.search);
-const shop = "catalog.html?v=rose4",
+const shop = "catalog.html?v=studio5",
   ig = "https://www.instagram.com/perlethriftedgoods/";
 const escapeText = (s) =>
   String(s)
@@ -238,7 +238,7 @@ function grid(list) {
  <span class="quick">Quick view +</span></button>
  <button class="like circle" data-like="${i.id}" aria-label="Save ${escapeText(label(i))}" aria-pressed="${likes.includes(i.id)}">${heart}</button>
  <div class="cardline"><button data-open="${i.id}">${escapeText(label(i))}</button><b>${money(i.price)}</b></div>
- <small>${escapeText(i.size)} &nbsp;·&nbsp; ${i.status === "available" ? escapeText(i.condition) : i.status}</small></article>`,
+ <small>${escapeText(i.size)} &nbsp;·&nbsp; ${i.status === "available" ? escapeText(i.condition) : i.status === "reserved" ? "On hold" : "Sold"}</small></article>`,
     )
     .join("");
 }
@@ -277,8 +277,13 @@ function home() {
    .map(([k, v]) => '<a href="' + shop + "&view=" + k + '">' + v + "</a>")
    .join("<span>✦</span>")}</div>
  <div class="wrap">${heading("The Perle edit")}<div class="grid">${grid([...new Set([...picks, ...stock])].slice(0, 8))}</div>
- <section class="mixer"><div><div class="eyebrow">Perle styling room</div><h2>Build a fit</h2><p>Mix tops and bottoms. Tap either piece to see sizes and details.</p><button id="shuffle" class="pill">Shuffle look →</button></div><div id="look"></div></section>
+ <section class="mixer" id="studio"><div><div class="eyebrow">Perle styling room</div><h2>Build a fit</h2><p>Mix tops and bottoms. Tap either piece to see sizes and details.</p><button id="shuffle" class="pill">Shuffle look →</button></div><div id="look"></div></section>
  <div id="recent"></div></div>`;
+  if (looks.some((l) => l.pair.every((i) => i.status === "available")))
+    $(".intro").insertAdjacentHTML(
+      "beforeend",
+      '<a class="studioLink" href="#studio">✦ &nbsp; Build a fit ↓</a>',
+    );
   function historyRow() {
     const viewed = recent.map(find).filter(Boolean).slice(0, 4);
     $("#recent").innerHTML = viewed.length
@@ -377,8 +382,12 @@ function home() {
       .join("");
     last = pair;
   }
-  mix();
-  $("#shuffle").onclick = mix;
+  if (looks.some((l) => l.pair.every((i) => i.status === "available")))
+    studio();
+  else {
+    mix();
+    $("#shuffle").onclick = mix;
+  }
 }
 function swipe(node, fn) {
   let x, y;
@@ -539,7 +548,7 @@ function preview(i) {
  <button id="zoom" aria-label="Zoom photo" aria-pressed="false">${pic(i, 0, false)}</button>
  ${i.images.length > 1 ? '<button class="circle back" aria-label="Previous photo">←</button><button class="circle forward" aria-label="Next photo">→</button>' : ""}</div>
  <div class="thumbs">${i.images.length > 1 ? i.images.map((s, n) => '<button data-n="' + n + '">' + pic(i, n, false) + "</button>").join("") : ""}</div></div>
- <div class="details"><div class="eyebrow">${escapeText(i.category)} &nbsp; / &nbsp; ${escapeText(i.status)}</div>
+ <div class="details"><div class="eyebrow">${escapeText(i.category)} &nbsp; / &nbsp; ${i.status === "reserved" ? "On hold" : escapeText(i.status)}</div>
  <h2>${escapeText(label(i))}</h2><strong>${money(i.price)}</strong>
  <p>${escapeText(i.notes)}</p><small>${escapeText(i.condition)} · ${{ mens: "Men’s", womens: "Women’s", unisex: "Unisex" }[i.audience] || ""}</small>
  <p>${sizes.length ? "Select a size to inquire" : "Size " + escapeText(i.size) + (i.size !== i.fitsLike && i.fitsLike !== "N/A" ? " · Fits like " + escapeText(i.fitsLike) : "")}</p>
@@ -549,6 +558,7 @@ function preview(i) {
  <p><button data-copy="Copy ID" class="under">Copy ID</button> · ${i.id} &nbsp; <button data-copy="Share piece" class="under">Share piece</button></p>
  ${sold ? "" : `<small>Message <a class="under" href="${ig}">@perlethriftedgoods</a> to confirm availability. A cart does not reserve items.</small>`}
  </div></div>${related.length ? '<h3>More to explore</h3><div class="related">' + related.map((j) => '<button data-open="' + j.id + '">' + pic(j) + " " + money(j.price) + "</button>").join("") + "</div>" : ""}`;
+  modelTab(i);
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   sync();
@@ -600,7 +610,7 @@ function preview(i) {
     $("#add").disabled = !!sizes.length && !size;
     $("#add").onclick = () => {
       if (added) {
-        location.href = "cart.html?v=rose4";
+        location.href = "cart.html?v=studio5";
         return;
       }
       bag = bag.filter((b) => b.id !== i.id).concat({ id: i.id, size });
@@ -656,7 +666,7 @@ function cart() {
   $("#share").onclick = (e) => {
     const missing = bag.find((b) => options(find(b.id)).length && !b.size);
     if (missing) return preview(find(missing.id));
-    const url = new URL("cart.html?v=rose4", location);
+    const url = new URL("cart.html?v=studio5", location);
     url.searchParams.set(
       "items",
       bag.map((b) => b.id + (b.size ? ":" + b.size : "")).join("|"),
@@ -724,17 +734,266 @@ function restore() {
   recent = ids("ptg-recent");
   const sizes = read("ptg-sizes");
   bag = ids("ptg-cart")
-    .filter((id) => find(id).status !== "sold")
+    .filter((id) => find(id).status === "available")
     .map((id) => ({
       id,
       size: options(find(id)).includes(sizes[id]) ? sizes[id] : "",
     }));
   sync();
 }
+let looks = [];
+function viewer(host, look) {
+  let angle = 0,
+    z = 1,
+    y = 50,
+    x = 50,
+    start,
+    auto;
+  host.innerHTML = `<div class="turn" tabindex="0" role="group" aria-label="Model preview. Arrow keys rotate. Drag to turn or pan when zoomed.">
+ <div class="frame"><div class="sheet"></div></div><span class="ai">AI styling</span></div>
+ <div class="turnbar"><button aria-label="Previous angle">←</button><button aria-label="Auto rotate">Spin</button><button aria-label="Next angle">→</button><button aria-label="Zoom out">−</button><output>1×</output><button aria-label="Zoom in">+</button></div>
+ <small>Drag to turn or pan · AI preview only. Check original photos for exact details and fit.</small>`;
+  const get = (s) => host.querySelector(s);
+  const turn = get(".turn"),
+    frame = get(".frame"),
+    sheet = get(".sheet");
+  const [prev, play, next, minus, plus] = host.querySelectorAll("button");
+  sheet.style.backgroundImage = 'url("assets/studio/' + look.file + '.webp")';
+  function paint() {
+    sheet.style.backgroundPosition =
+      (angle * 100) / 3 + "% " + look.row * 50 + "%";
+    frame.style.transformOrigin = x + "% " + y + "%";
+    frame.style.transform = "scale(" + z + ")";
+    get("output").textContent = z + "×";
+    minus.disabled = z <= 1;
+    plus.disabled = z >= 3;
+  }
+  function stop() {
+    clearInterval(auto);
+    auto = null;
+    play.textContent = "Spin";
+  }
+  function step(d) {
+    angle = (angle + d + 4) % 4;
+    paint();
+  }
+  prev.onclick = () => {
+    stop();
+    step(-1);
+  };
+  next.onclick = () => {
+    stop();
+    step(1);
+  };
+  play.onclick = () => {
+    if (auto) return stop();
+    play.textContent = "Stop";
+    step(1);
+    auto = setInterval(() => {
+      if (
+        !turn.isConnected ||
+        turn.closest("dialog:not([open])") ||
+        host.closest("[hidden]") ||
+        document.hidden
+      )
+        return stop();
+      step(1);
+    }, 1200);
+  };
+  minus.onclick = () => {
+    z = Math.max(1, z - 0.5);
+    paint();
+  };
+  plus.onclick = () => {
+    z = Math.min(3, z + 0.5);
+    paint();
+  };
+  turn.onkeydown = (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.stopPropagation();
+      e.preventDefault();
+      (e.key === "ArrowLeft" ? prev : next).click();
+    }
+  };
+  turn.onpointerdown = (e) => {
+    stop();
+    turn.setPointerCapture(e.pointerId);
+    start = [e.clientX, e.clientY, x, y, angle];
+  };
+  turn.onpointermove = (e) => {
+    if (!start) return;
+    const dx = e.clientX - start[0],
+      dy = e.clientY - start[1];
+    if (z === 1) angle = (start[4] + 400 + Math.round(dx / 65)) % 4;
+    else {
+      x = Math.max(
+        0,
+        Math.min(100, start[2] - (100 * dx) / turn.clientWidth / (z - 1)),
+      );
+      y = Math.max(
+        0,
+        Math.min(100, start[3] - (100 * dy) / turn.clientHeight / (z - 1)),
+      );
+    }
+    paint();
+  };
+  turn.onlostpointercapture = () => (start = null);
+  turn.ondblclick = () => {
+    z = z === 1 ? 2 : 1;
+    paint();
+  };
+  paint();
+}
+function studio() {
+  const available = looks.filter((l) =>
+    l.pair.every((i) => i.status === "available"),
+  );
+  if (!available.length) return;
+  const section = $(".mixer");
+  section.hidden = false;
+  section.id = "studio";
+  section.innerHTML = `<div class="studioInfo"><div class="eyebrow">Perle styling room &nbsp; ✦</div><h2>Build a fit</h2>
+ <div class="tabs"><button id="modelMode">On model</button><button id="freeMode">Free mix</button></div>
+ <div id="outfit"></div><div class="actions"><button id="shuffle" class="pill">Shuffle look →</button><button id="shareLook" class="under" data-copy="Copy look">Copy look</button></div></div>
+ <div id="display"></div>`;
+  if (
+    params.has("look") &&
+    !available.some((l) => String(l.id) === params.get("look"))
+  )
+    notify("That look is unavailable. Here’s another pairing.");
+  let current =
+    available.find((l) => String(l.id) === params.get("look")) ||
+    available[Math.floor(Math.random() * available.length)];
+  let free = false,
+    pair = current.pair;
+  function render() {
+    $("#modelMode").setAttribute("aria-pressed", !free);
+    $("#freeMode").setAttribute("aria-pressed", free);
+    $("#shareLook").hidden = free;
+    $("#outfit").innerHTML =
+      pair
+        .map(
+          (i) =>
+            `<button data-open="${i.id}">${pic(i)}<span>${escapeText(label(i))}<small>${escapeText(i.size)}</small></span><b>${money(i.price)}</b></button>`,
+        )
+        .join("") +
+      "<p>Full look &nbsp; <b>" +
+      money(pair[0].price + pair[1].price) +
+      "</b></p>";
+    $("#display").innerHTML = free
+      ? '<div id="look">' +
+        pair
+          .map(
+            (i) => '<button data-open="' + i.id + '">' + pic(i) + "</button>",
+          )
+          .join("") +
+        "</div>"
+      : '<div class="viewer"></div>';
+    if (!free) viewer($("#display .viewer"), current);
+  }
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle() {
+    if (free)
+      pair = pair.map(
+        (i) =>
+          pick(
+            stock.filter(
+              (j) =>
+                j !== i &&
+                j.status === "available" &&
+                (j.category === "Bottoms") === (i.category === "Bottoms"),
+            ),
+          ) || i,
+      );
+    else {
+      current = pick(available.filter((l) => l !== current)) || current;
+      pair = current.pair;
+    }
+    render();
+  }
+  $("#shuffle").onclick = shuffle;
+  $("#freeMode").onclick = () => {
+    free = true;
+    shuffle();
+  };
+  $("#modelMode").onclick = () => {
+    free = false;
+    pair = current.pair;
+    render();
+  };
+  $("#shareLook").onclick = (e) =>
+    copy(
+      new URL("index.html?v=studio5&look=" + current.id + "#studio", location)
+        .href,
+      e.target,
+    );
+  render();
+  if (location.hash === "#studio")
+    requestAnimationFrame(() => section.scrollIntoView());
+}
+function modelTab(i) {
+  const matches = looks
+    .filter((l) => l.pair.includes(i))
+    .sort(
+      (a, b) =>
+        Number(b.pair.every((j) => j.status === "available")) -
+        Number(a.pair.every((j) => j.status === "available")),
+    );
+  if (!matches.length) return;
+  const gallery = $(".gallery"),
+    thumbs = $(".thumbs");
+  gallery.insertAdjacentHTML(
+    "beforebegin",
+    '<div class="tabs previewTabs"><button aria-pressed="true">Photos</button><button aria-pressed="false">On model</button></div><div class="viewer" hidden></div>',
+  );
+  const [photos, model] = modal.querySelectorAll(".previewTabs button"),
+    host = modal.querySelector(".viewer");
+  function change(on) {
+    photos.setAttribute("aria-pressed", !on);
+    model.setAttribute("aria-pressed", on);
+    gallery.hidden = thumbs.hidden = on;
+    host.hidden = !on;
+    if (on) {
+      let idx = 0;
+      function load() {
+        viewer(host, matches[idx]);
+        if (matches.length > 1) {
+          const swap = document.createElement("button");
+          swap.className = "under";
+          swap.textContent =
+            "Next look · " + (idx + 1) + " / " + matches.length;
+          swap.onclick = () => {
+            idx = (idx + 1) % matches.length;
+            load();
+          };
+          host.append(swap);
+        }
+      }
+      load();
+    }
+  }
+  photos.onclick = () => change(false);
+  model.onclick = () => change(true);
+}
+
 async function start() {
   items = (await loadItems()).filter(
-    (i) => /^[a-z0-9_-]+$/i.test(i.id) && Number.isFinite(i.price),
+    (i) =>
+      /^[a-z0-9_-]+$/i.test(i.id) &&
+      ["available", "reserved", "sold"].includes(i.status) &&
+      Number.isFinite(i.price),
   );
+  try {
+    const presets = await (
+      await fetch("data/looks.json", { cache: "no-cache" })
+    ).json();
+    looks = presets
+      .filter((l) => l.enabled)
+      .map((l) => ({ ...l, pair: l.ids.map(find) }))
+      .filter((l) => l.pair.every(Boolean));
+  } catch {
+    looks = [];
+  }
   stock = items.filter((i) => i.status !== "sold");
   restore();
   if (page === "cart" && params.has("items")) {
@@ -742,7 +1001,7 @@ async function start() {
     for (const pair of params.get("items").split("|")) {
       const [id, s] = pair.split(":"),
         i = find(id);
-      if (i && i.status !== "sold" && !incoming.some((b) => b.id === id))
+      if (i && i.status === "available" && !incoming.some((b) => b.id === id))
         incoming.push({ id, size: options(i).includes(s) ? s : "" });
     }
     if (incoming.length) {
@@ -758,7 +1017,7 @@ async function start() {
         persist();
       }
     }
-    history.replaceState(null, "", "cart.html?v=rose4");
+    history.replaceState(null, "", "cart.html?v=studio5");
   }
   if (page === "index") home();
   else if (page === "catalog" || page === "recently-sold")
