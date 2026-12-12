@@ -9,7 +9,7 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-za7KThzUU8iyIPQ54tD4Wr0fH6HIA0F25Z7VdsR+DVA='; connect-src https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-plHQm3DmTLHwEKnP7VfsAB0ILTVMhbBihQ8neGiW/Vw='; connect-src https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#fffaf4" />
@@ -363,6 +363,33 @@
       #access small {
         margin: 8px 0;
       }
+      #rememberLabel,
+      #syncBar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0;
+      }
+      #rememberLabel {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #setupLink {
+        width: 22px;
+        min-height: 22px;
+        height: 22px;
+        margin: 0;
+        accent-color: #632b41;
+      }
+      #syncBar {
+        justify-content: space-between;
+      }
+      #sync {
+        min-width: 106px;
+      }
+      #access:focus {
+        outline: 2px solid #8c475c;
+      }
     </style>
   </head>
   <body>
@@ -370,7 +397,7 @@
     <h1>Stockroom</h1>
     <section id="login">
       <h2>Owner sign-in</h2>
-      <small>Stockroom 9 · Device unlock</small>
+      <small>Stockroom 10 · Desktop &amp; iPhone</small>
       <div id="unlockPanel" hidden>
         <input
           hidden
@@ -385,7 +412,9 @@
         ><button id="forget">Forget device</button>
       </div>
       <div id="manual">
-        <button id="setupLink">Set up device unlock</button>
+        <label id="rememberLabel"
+          ><input type="checkbox" id="setupLink" />Remember this device</label
+        >
         <p id="setupHint" hidden></p>
         <p>
           Use your fine-grained GitHub token for <b>timiafolabi/Perle</b>. It
@@ -413,7 +442,11 @@
       <div class="controls" id="summary">
         <b class="grow" id="stats"></b><button id="exit">Disconnect</button>
       </div>
-      <div id="access">
+      <div id="syncBar">
+        <small id="checked" role="status"></small
+        ><button id="sync">Sync now</button>
+      </div>
+      <div id="access" tabindex="-1">
         <h2 id="accessTitle">Device unlock</h2>
         <small id="support"></small>
         <button id="enroll" hidden>Enable passkey unlock</button>
@@ -612,7 +645,8 @@
       }
       if (
         window.top !== window.self ||
-        location.origin !== "https://timiafolabi.github.io"
+        (location.protocol !== "file:" &&
+          location.origin !== "https://timiafolabi.github.io")
       ) {
         document.body.replaceChildren(
           "Open Stockroom directly on the Perle website.",
@@ -682,8 +716,183 @@
           );
         return r.json();
       }
-      async function file(path) {
-        const r = await request("contents/" + path + "?ref=" + head);
+      let busy = false;
+      function stamp() {
+        $("#checked").textContent =
+          "Checked " +
+          new Date().toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          }) +
+          " · " +
+          head.slice(0, 7);
+      }
+      const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      async function snapshot(commit) {
+        const [csvText, lookText] = await Promise.all([
+          file("data/items.csv", commit.sha),
+          file("data/looks.json", commit.sha),
+        ]);
+        const csv = parseCsv(csvText);
+        const fields = csv.shift();
+        if (
+          !fields?.includes("id") ||
+          !fields.includes("status") ||
+          new Set(fields).size !== fields.length ||
+          csv.some((r) => r.length !== fields.length)
+        )
+          throw Error("Unexpected inventory format. Publishing stopped.");
+        const inventory = csv.map((r) =>
+          Object.fromEntries(fields.map((k, n) => [k, r[n]])),
+        );
+        const previews = JSON.parse(lookText);
+        for (const list of [inventory, previews]) {
+          if (
+            !Array.isArray(list) ||
+            new Set(list.map((i) => i.id)).size !== list.length ||
+            list.some((i) => i.id == null)
+          )
+            throw Error(
+              "Invalid or duplicate inventory IDs. Publishing stopped.",
+            );
+        }
+        return { fields, inventory, previews };
+      }
+      // Merge by item, never by row number. Two simultaneous new items may share a provisional ID.
+      function reconcile(base, local, remote, kind, conflicts) {
+        const next = remote.slice();
+        const additions = local.filter((r) => !base.some((b) => b.id === r.id));
+        let last = Math.max(
+          0,
+          ...[...local, ...remote].map(
+            (i) => Number(String(i.id).split("-")[1]) || 0,
+          ),
+        );
+        for (const r of local) {
+          const old = base.find((b) => b.id === r.id);
+          if (!old || equal(old, r)) continue;
+          const pos = remote.findIndex((b) => b.id === r.id);
+          const other = remote[pos];
+          if (equal(other, r)) continue;
+          if (!equal(old, other)) {
+            const describe = (i) =>
+              !i
+                ? "removed"
+                : kind === "item"
+                  ? i.title + " · " + statuses[i.status] + " · $" + i.price
+                  : i.enabled
+                    ? "enabled"
+                    : "disabled";
+            conflicts.push(
+              kind +
+                " " +
+                r.id +
+                "\nPublished: " +
+                describe(other) +
+                "\nYour draft: " +
+                describe(r),
+            );
+          } else next[pos] = r;
+        }
+        return additions
+          .map((r) =>
+            remote.some((b) => b.id === r.id)
+              ? { ...r, id: "ptg-" + String(++last).padStart(4, "0") }
+              : r,
+          )
+          .concat(next);
+      }
+      async function synchronize(manual = false) {
+        if (
+          !token ||
+          busy ||
+          !head ||
+          $("dialog").open ||
+          $("main").hidden ||
+          document.hidden
+        )
+          return;
+        busy = true;
+        const previous = head;
+        if (manual) {
+          $("main").inert = true;
+          say("Checking GitHub…");
+        }
+        try {
+          const latest = await request("commits/main");
+          if (latest.sha === previous) {
+            stamp();
+            if (manual) say("Already current. Your drafts are unchanged.");
+            return;
+          }
+          if (!manual && (dirty || $("dialog").open)) {
+            say("New changes on GitHub. Tap Sync now to compare your drafts.");
+            return;
+          }
+          const { fields, inventory, previews } = await snapshot(latest);
+          if (!token || head !== previous) return;
+          if (!manual && (dirty || $("dialog").open)) {
+            say("New inventory available. Tap Sync now.");
+            return;
+          }
+          if (!equal(fields, columns))
+            throw Error("Inventory columns changed. Reload before publishing.");
+          const [oldRows, oldLooks] = JSON.parse(backup),
+            conflicts = [];
+          const mergedRows = reconcile(
+            oldRows,
+            rows,
+            inventory,
+            "item",
+            conflicts,
+          );
+          const mergedLooks = reconcile(
+            oldLooks,
+            looks,
+            previews,
+            "look",
+            conflicts,
+          );
+          if (
+            conflicts.length &&
+            !confirm(
+              "The same listing changed on both devices.\n\n" +
+                conflicts.join("\n\n") +
+                "\n\nOK keeps the published versions and discards only the conflicting drafts. Cancel keeps all drafts here. Nothing will publish.",
+            )
+          ) {
+            say(
+              "Sync paused. Your drafts are intact. Resolve conflicts with Sync now before publishing.",
+            );
+            return;
+          }
+          backup = JSON.stringify([inventory, previews]);
+          rows = mergedRows;
+          looks = mergedLooks;
+          head = latest.sha;
+          tree = latest.commit.tree.sha;
+          render();
+          stamp();
+          say(
+            dirty
+              ? "Synced. Review your remaining drafts before publishing."
+              : "Synced the latest GitHub inventory.",
+          );
+        } catch (e) {
+          say("Sync failed. " + e.message);
+        } finally {
+          busy = false;
+          if (manual) $("main").inert = false;
+        }
+      }
+      $("#sync").onclick = () => synchronize(true);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) synchronize();
+      });
+      setInterval(() => synchronize(), 60000);
+
+      async function file(path, ref) {
+        const r = await request("contents/" + path + "?ref=" + ref);
         return new TextDecoder().decode(
           Uint8Array.from(atob(r.content), (c) => c.charCodeAt(0)),
         );
@@ -707,20 +916,26 @@
           if (!repo.permissions?.push)
             throw Error("Use a GitHub account with write access to Perle.");
           const commit = await request("commits/main");
+          const state = await snapshot(commit);
+          columns = state.fields;
+          rows = state.inventory;
+          looks = state.previews;
           head = commit.sha;
           tree = commit.commit.tree.sha;
-          const csv = parseCsv(await file("data/items.csv"));
-          columns = csv.shift();
-          rows = csv.map((r) =>
-            Object.fromEntries(columns.map((k, n) => [k, r[n]])),
-          );
-          looks = JSON.parse(await file("data/looks.json"));
+          stamp();
           backup = JSON.stringify([rows, looks]);
           $("#login").hidden = true;
           window.scrollTo(0, 0);
           $("main").hidden = false;
           say("Connected to main · " + head.slice(0, 7));
           render();
+          if (!saved && $("#setupLink").checked) {
+            $("#access").focus();
+            if ($("#enroll").disabled) $("#passSetup").hidden = false;
+            say(
+              "Finish remembering this device below. Choose a passkey or set a Stockroom password.",
+            );
+          }
         } catch (e) {
           token = "";
           say(e.message);
@@ -729,7 +944,7 @@
           $("#login").inert = false;
         }
       }
-      // The reusable secret is encrypted locally. Only a verified passkey can derive the key.
+      // The reusable secret is encrypted locally. Unlock requires a passkey or a local password.
       const vaultName = "perle.stockroom.v1";
       const bytes = (n) => crypto.getRandomValues(new Uint8Array(n));
       const encode = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -746,6 +961,7 @@
         $("#unlockPanel").hidden = !saved;
         $("#manual").hidden = !!saved;
         const supported = !!(
+          location.protocol !== "file:" &&
           window.PublicKeyCredential &&
           navigator.credentials?.create &&
           navigator.credentials?.get
@@ -754,12 +970,12 @@
         $("#enroll").disabled = !supported;
         $("#enroll").textContent = "Enable passkey unlock";
         $("#passwordOption").hidden = !!saved;
-        $("#setupLink").hidden = !!saved;
+        $("#rememberLabel").hidden = !!saved;
         $("#passSetup").hidden = true;
         $("#localPassword").hidden = saved?.mode !== "password";
         $("#accessTitle").textContent = saved
           ? "Device unlock enabled"
-          : "Set up device unlock";
+          : "Remember this device";
         $("#support").textContent = saved
           ? saved.mode === "password"
             ? "Password unlock is ready."
@@ -771,8 +987,8 @@
       }
       updateLogin();
       $("#setupLink").onclick = () => {
-        $("#setupHint").hidden = false;
-        $("#setupHint").textContent = window.PublicKeyCredential
+        $("#setupHint").hidden = !$("#setupLink").checked;
+        $("#setupHint").textContent = !$("#enroll").disabled
           ? "Connect once, then choose Enable passkey unlock or a Stockroom password."
           : "Passkeys are unavailable here. Connect once, then choose Use a Stockroom password.";
         $("#key").focus();
@@ -1170,6 +1386,8 @@
         }
       };
       $("#publish").onclick = async () => {
+        if (busy)
+          return say("Sync in progress. Tap Publish again after it finishes.");
         if (
           !dirty ||
           !confirm(
@@ -1179,13 +1397,14 @@
           )
         )
           return;
+        busy = true;
         $("main").inert = true;
         window.scrollTo(0, 0);
         say("Checking for other edits…");
         try {
           if ((await request("commits/main")).sha !== head)
             throw Error(
-              "The repository changed. Reload and reapply your edits to avoid overwriting them.",
+              "Another update arrived. Tap Sync now to compare edits before publishing.",
             );
           const entries = [];
           const used = new Set(rows.flatMap((r) => r.images.split("|")));
@@ -1245,6 +1464,7 @@
           );
           tree = next.sha;
           head = commit.sha;
+          stamp();
           backup = JSON.stringify([rows, looks]);
           clearPhotos();
 
@@ -1255,8 +1475,9 @@
               ". Allow time for Pages to update.",
           );
         } catch (e) {
-          say(e.message + " Check GitHub before retrying.");
+          say(e.message + " Tap Sync now before retrying.");
         } finally {
+          busy = false;
           $("main").inert = false;
         }
       };
