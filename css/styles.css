@@ -1005,3 +1005,76 @@ dialog::backdrop {
   flex-wrap: wrap;
   font-size: 14px;
 }
+
+/* Inventory labels remain visible after the entrance animation. */
+.availability {
+  --badge-bg: var(--ink);
+  --badge-fg: #fffaf4;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 6px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  pointer-events: none;
+}
+.availability.reserved {
+  --badge-bg: #f5b7cc;
+  --badge-fg: #341620;
+}
+.availability b {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font: 700 12px/1.2 Arial,sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.availability b::before {
+  content: "✓";
+  font-size: 15px;
+}
+.availability.reserved b::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #882d51;
+}
+.photo:has(.availability) img {padding-bottom: 18%}
+.photo:has(.availability) .quick {display:none}
+.gallery .availability,.turn .availability {
+  width: auto;
+  left: 10px;
+  bottom: 10px;
+  border-radius: 24px;
+  padding: 8px 14px;
+}
+.details .availability {
+  position: static;
+  margin: 14px 0;
+  border-radius: 6px;
+  justify-content: start;
+  padding: 13px;
+  gap: 14px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .availability {animation: label-in .4s ease-out}
+  .availability.reserved b::before {animation: hold-pulse 1s ease-out 2}
+}
+@keyframes label-in {
+  from {opacity:0; translate:0 7px}
+  to {opacity:1; translate:0 0}
+}
+@keyframes hold-pulse {
+  from {box-shadow:0 0 0 0 #882d5180}
+  to {box-shadow:0 0 0 6px #882d5100}
+}

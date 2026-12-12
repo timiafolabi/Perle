@@ -161,7 +161,7 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 const page = document.body.dataset.page,
   params = new URLSearchParams(location.search);
-const shop = "catalog.html?v=stock6",
+const shop = "catalog.html?v=status8",
   ig = "https://www.instagram.com/perlethriftedgoods/";
 const escapeText = (s) =>
   String(s)
@@ -230,12 +230,18 @@ function pic(i, n = 0, lazy = true) {
     '">'
   );
 }
+function availability(i, explain = false) {
+  if (i.status === "available") return "";
+  const hold = i.status === "reserved";
+  const message = hold ? "Reserved for another shopper. Check back later." : "This piece is no longer available.";
+  return `<span class="availability ${i.status}"><b>${hold ? "On hold" : "Sold"}</b>${explain ? "<span>"+message+"</span>" : ""}</span>`;
+}
 function grid(list) {
   return list
     .map(
       (i) => `<article>
  <button class="photo" data-open="${i.id}">${pic(i)}${i.images[1] ? pic(i, 1) : ""}
- <span class="quick">Quick view +</span></button>
+ ${availability(i)}<span class="quick">Quick view +</span></button>
  <button class="like circle" data-like="${i.id}" aria-label="Save ${escapeText(label(i))}" aria-pressed="${likes.includes(i.id)}">${heart}</button>
  <div class="cardline"><button data-open="${i.id}">${escapeText(label(i))}</button><b>${money(i.price)}</b></div>
  <small>${escapeText(i.size)} &nbsp;·&nbsp; ${i.status === "available" ? escapeText(i.condition) : i.status === "reserved" ? "On hold" : "Sold"}</small></article>`,
@@ -537,22 +543,22 @@ function preview(i) {
     sold = i.status !== "available";
   const selected = bag.find((b) => b.id === i.id)?.size;
   const related = stock
-    .filter((j) => j !== i && j.category === i.category)
+    .filter((j) => j.status === "available" && j !== i && j.category === i.category)
     .sort(
       (a, b) => Number(denim(b) === denim(i)) - Number(denim(a) === denim(i)),
     )
     .slice(0, 3);
   modal.innerHTML =
     closeButton +
-    `<div class="detail"><div><div class="gallery">
+    `<div class="detail"><div><div class="gallery">${availability(i)}
  <button id="zoom" aria-label="Zoom photo" aria-pressed="false">${pic(i, 0, false)}</button>
  ${i.images.length > 1 ? '<button class="circle back" aria-label="Previous photo">←</button><button class="circle forward" aria-label="Next photo">→</button>' : ""}</div>
  <a id="original" class="under" target="_blank" rel="noopener">Open original photo ↗</a><div class="thumbs">${i.images.length > 1 ? i.images.map((s, n) => '<button data-n="' + n + '">' + pic(i, n, false) + "</button>").join("") : ""}</div></div>
  <div class="details"><div class="eyebrow">${escapeText(i.category)} &nbsp; / &nbsp; ${i.status === "reserved" ? "On hold" : escapeText(i.status)}</div>
- <h2>${escapeText(label(i))}</h2><strong>${money(i.price)}</strong>
+ <h2>${escapeText(label(i))}</h2><strong>${money(i.price)}</strong>${availability(i,true)}
  <p>${escapeText(i.notes)}</p><small>${escapeText(i.condition)} · ${{ mens: "Men’s", womens: "Women’s", unisex: "Unisex" }[i.audience] || ""}</small>
- <p>${sizes.length ? "Select a size to inquire" : "Size " + escapeText(i.size) + (i.size !== i.fitsLike && i.fitsLike !== "N/A" ? " · Fits like " + escapeText(i.fitsLike) : "")}</p>
- <div class="sizes">${sizes.map((s) => '<button aria-pressed="' + (selected === s) + '">' + escapeText(s) + "</button>").join("")}</div>
+ <p>${!sold && sizes.length ? "Select a size to inquire" : "Size " + escapeText(i.size) + (i.size !== i.fitsLike && i.fitsLike !== "N/A" ? " · Fits like " + escapeText(i.fitsLike) : "")}</p>
+ <div class="sizes">${(sold ? [] : sizes).map((s) => '<button aria-pressed="' + (selected === s) + '">' + escapeText(s) + "</button>").join("")}</div>
  <div class="actions">${sold ? '<a class="pill" href="' + shop + '">Shop available pieces</a>' : '<button class="pill" id="add">Add to cart</button>'}
  <button class="circle like" data-like="${i.id}" aria-label="Save piece">${heart}</button></div>
  <p><button data-copy="Copy ID" class="under">Copy ID</button> · ${i.id} &nbsp; <button data-copy="Share piece" class="under">Share piece</button></p>
@@ -611,7 +617,7 @@ function preview(i) {
     $("#add").disabled = !!sizes.length && !size;
     $("#add").onclick = () => {
       if (added) {
-        location.href = "cart.html?v=stock6";
+        location.href = "cart.html?v=status8";
         return;
       }
       bag = bag.filter((b) => b.id !== i.id).concat({ id: i.id, size });
@@ -667,7 +673,7 @@ function cart() {
   $("#dm").onclick = $("#share").onclick = (e) => {
     const missing = bag.find((b) => options(find(b.id)).length && !b.size);
     if (missing) return preview(find(missing.id));
-    const url = new URL("cart.html?v=stock6", location);
+    const url = new URL("cart.html?v=status8", location);
     url.searchParams.set(
       "items",
       bag.map((b) => b.id + (b.size ? ":" + b.size : "")).join("|"),
@@ -941,7 +947,7 @@ function studio() {
   };
   $("#shareLook").onclick = (e) =>
     copy(
-      new URL("index.html?v=stock6&look=" + current.id + "#studio", location)
+      new URL("index.html?v=status8&look=" + current.id + "#studio", location)
         .href,
       e.target,
     );
@@ -975,6 +981,7 @@ function modelTab(i) {
       let idx = 0;
       function load() {
         viewer(host, matches[idx]);
+        host.querySelector(".turn").insertAdjacentHTML("beforeend",availability(i));
         if (matches.length > 1) {
           const swap = document.createElement("button");
           swap.className = "under";
@@ -1035,7 +1042,7 @@ async function start() {
         persist();
       }
     }
-    history.replaceState(null, "", "cart.html?v=stock6");
+    history.replaceState(null, "", "cart.html?v=status8");
   }
   if (page === "index") home();
   else if (page === "catalog" || page === "recently-sold")
