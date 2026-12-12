@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
     />
-    <title>Perle · Stockroom</title>
+    <title>Perle · Stockroom 7</title>
     <style>
       * {
         box-sizing: border-box;
@@ -178,7 +178,7 @@
           Only the downloaded dashboard accepts a GitHub token. Open the local
           file to connect your own account.
         </p>
-        <a href="owner.html?v=stock6" download="Perle-Stockroom.html"
+        <a href="owner.html?v=stock7" download="Perle-Stockroom-7.html"
           >Download direct publisher</a
         >
       </details>
@@ -491,7 +491,7 @@
         $("#login").hidden = false;
       }
       async function request(path, body, method = "POST") {
-        const r = await fetch(api + path, {
+        const r = await fetch(path ? api + path : api.slice(0, -1), {
           method: body ? method : "GET",
           cache: "no-store",
           redirect: "error",
@@ -501,7 +501,8 @@
             ...(body ? { "Content-Type": "application/json" } : {}),
           },
           body: body ? JSON.stringify(body) : undefined,
-        });
+        }).catch(() => { throw Error("Could not reach GitHub for " + (path.split("/")[0] || "repository access") + ". Check your connection and retry."); });
+
         if (!r.ok)
           throw Error(
             "GitHub " +
