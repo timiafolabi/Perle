@@ -121,6 +121,11 @@ function setCartIds(ids) {
 }
 
 function updateCartCount() {
+  document.querySelectorAll('[data-add-cart]').forEach(btn=>{
+    const added=isInCart(btn.dataset.addCart);
+    btn.textContent=added?'✓':'+';
+    btn.disabled=added;
+  });
   const count = getCartIds().length;
   document.querySelectorAll('#cart-count').forEach((node) => {
     node.textContent = String(count);
@@ -203,7 +208,7 @@ function applyCatalogFilters(items) {
     }
 
     if (search) {
-      const hay = `${item.title} ${item.notes}`.toLowerCase();
+      const hay = `${item.title} ${item.notes} ${item.id}`.toLowerCase();
       if (!hay.includes(search)) return false;
     }
 
@@ -225,10 +230,11 @@ function renderCards(items, root, { soldView = false } = {}) {
 
   root.innerHTML = items.map((item) => `
     <article class="card ${item.status === 'sold' ? 'sold' : ''}" data-id="${item.id}">
-      <div class="card-media">
+      <button type="button" class="card-media" aria-label="Preview ${item.id}">
+        ${item.images[1] ? '<img class="alternate" loading="lazy" alt="" src="'+safeImage(item.images[1])+'">' : ''}
         ${isNewArrival(item) ? '<span class="new-badge">New Arrival</span>' : ''}
-        <img src="${safeImage(item.images[0])}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" />
-      </div>
+        <img src="${safeImage(item.images[0])}" alt="${item.title.replaceAll('"','&quot;')}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" />
+      </button>
       <div class="card-body compact-card-body">
         <h3 class="clamp-1">${item.title}</h3>
         <div class="card-price-row"><span class="price ${item.status === 'sold' ? 'sold' : ''}">${formatPrice(item.price)}</span>${statusBadge(item.status)}</div>
@@ -239,6 +245,7 @@ function renderCards(items, root, { soldView = false } = {}) {
       </div>
     </article>
   `).join('');
+  updateCartCount();
 }
 
 function buildModal(items) {
@@ -283,11 +290,11 @@ function buildModal(items) {
     content.innerHTML = `
       <div class="modal-gallery">
         <div class="modal-main-wrap" id="modal-main-wrap">
-          <img id="modal-main-image" class="modal-main-image" src="${safeImage(images[0])}" alt="${item.title}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" />
+          <img id="modal-main-image" class="modal-main-image" src="${safeImage(images[0])}" alt="${item.title.replaceAll('"','&quot;')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" />
           <button type="button" class="modal-nav-arrow prev" data-modal-nav="prev" aria-label="Previous photo" ${images.length > 1 ? '' : 'hidden'}>‹</button>
           <button type="button" class="modal-nav-arrow next" data-modal-nav="next" aria-label="Next photo" ${images.length > 1 ? '' : 'hidden'}>›</button>
         </div>
-        <div class="modal-thumbs">${images.map((src, index) => `<button class="modal-thumb ${index === 0 ? 'active' : ''}" type="button" data-modal-index="${index}"><img src="${safeImage(src)}" alt="${item.title} ${index + 1}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" /></button>`).join('')}</div>
+        <div class="modal-thumbs">${images.map((src, index) => `<button class="modal-thumb ${index === 0 ? 'active' : ''}" type="button" data-modal-index="${index}"><img src="${safeImage(src)}" alt="${item.title.replaceAll('"','&quot;')} ${index + 1}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" /></button>`).join('')}</div>
       </div>
       <h2>${item.title}</h2>
       <div class="copy-id-row">
@@ -300,7 +307,7 @@ function buildModal(items) {
       <p>${statusBadge(item.status)} <span class="meta">Condition: ${item.condition}</span></p>
       <p>${item.notes || 'No additional notes.'}</p>
       <p class="meta">Listed ${formatDate(item.createdAt)}</p>
-      <p class="modal-callout">DM ${IG_HANDLE} with Item ID ${item.id} to reserve.</p>
+      <p class="modal-callout">DM <a href="https://instagram.com/perlethriftedgoods">${IG_HANDLE} →</a> with Item ID ${item.id} to reserve.</p>
     `;
 
     const wrap = document.getElementById('modal-main-wrap');
@@ -321,11 +328,14 @@ function buildModal(items) {
       }, { passive: true });
     }
 
+    modal.setAttribute('aria-hidden','false');
     modal.classList.add('open');
+    document.getElementById('modal-close').focus();
     document.body.style.overflow = 'hidden';
   };
 
   const close = () => {
+    modal.setAttribute('aria-hidden','true');
     modal.classList.remove('open');
     document.body.style.overflow = '';
     gallery = null;
@@ -343,7 +353,7 @@ function buildModal(items) {
   };
 
   document.addEventListener('click', async (event) => {
-    const card = event.target.closest('.card[data-id]');
+    const card = event.target.closest('.card[data-id], .piece[data-id], .caption[data-id]');
     if (card && !event.target.closest('[data-add-cart]')) {
       open(card.dataset.id);
       return;
@@ -600,11 +610,13 @@ function setupCatalog(items) {
   const closeDrawer = () => {
     if (!drawer) return;
     drawer.classList.remove('open');
+    drawer.setAttribute("aria-hidden","true");
     document.body.style.overflow = '';
   };
 
   openDrawerBtn?.addEventListener('click', () => {
     drawer?.classList.add('open');
+    drawer.setAttribute("aria-hidden","false");
     document.body.style.overflow = 'hidden';
   });
   closeDrawerBtn?.addEventListener('click', closeDrawer);
@@ -783,7 +795,7 @@ function renderCartPage(items) {
   } else {
     cartList.innerHTML = cartItems.map((item) => `
       <article class="cart-row">
-        <img src="${safeImage(item.images[0])}" alt="${item.title}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" />
+        <img src="${safeImage(item.images[0])}" alt="${item.title.replaceAll('"','&quot;')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'" />
         <div>
           <h3>${item.title}</h3>
           <p class="meta">${formatPrice(item.price)} • ${sizeLine(item, { womensLabel: true })} • ${item.id}</p>
@@ -796,31 +808,43 @@ function renderCartPage(items) {
   const shareBtn = document.getElementById('share-cart-link');
   const clearBtn = document.getElementById('clear-cart');
 
-  shareBtn?.addEventListener('click', async () => {
+  shareBtn.disabled = clearBtn.disabled = !cartItems.length;
+  cartList.onclick = event => {
+    const remove = event.target.closest('[data-remove-cart]');
+    if (remove) { removeFromCart(remove.dataset.removeCart); renderCartPage(items); }
+  };
+  if (cartItems.length) cartList.insertAdjacentHTML('beforeend','<h2>Subtotal · '+formatPrice(cartItems.reduce((sum,i)=>sum+i.price,0))+'</h2>');
+  shareBtn.onclick = async () => {
     const current = getCartIds();
     const base = `${window.location.origin}${window.location.pathname.replace(/[^/]+$/, 'cart.html')}`;
     await copyText(`${base}?items=${current.join('|')}`);
     showCopyFeedback('Share link copied');
-  });
+  };
 
-  clearBtn?.addEventListener('click', () => {
+  clearBtn.onclick = () => {
     if (!window.confirm('Clear all items from your cart?')) return;
     setCartIds([]);
     renderCartPage(items);
     showCopyFeedback('Cart cleared');
-  });
+  };
 }
 
 (async function init() {
   updateCartCount();
-  applySharedCartFromQuery();
+
 
   try {
     const items = await loadItems();
     validateItems(items);
     state.items = items;
+    if (document.querySelector('#cart-list') && new URLSearchParams(location.search).has('items')) {
+      applySharedCartFromQuery();
+      history.replaceState(null,'',location.pathname);
+    }
+    setCartIds(getCartIds().filter(id=>items.some(i=>i.id===id && i.status!=='sold')));
 
     setupHome(items);
+    showcase(items);
     setupCatalog(items);
     setupSoldPage(items);
     renderCartPage(items);
@@ -832,3 +856,39 @@ function renderCartPage(items) {
     });
   }
 })();
+
+function showcase(items) {
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+  const available = items.filter(i => i.status === 'available');
+  const picks = ['0001','0018','0006','0003','0014'].map(id => available.find(i => i.id === 'ptg-'+id));
+  const slides = [...new Set([picks[0], ...available.filter(i=>i.featured), ...picks, ...available].filter(Boolean))].slice(0,5);
+  if (!slides.length) { stage.hidden=true; return; }
+  const [piece,prev,caption,next,play] = stage.querySelectorAll('button');
+  let index=0, timer;
+  function show(step) {
+    index=(index+step+slides.length)%slides.length;
+    const item=slides[index];
+    const img = new Image();
+    img.alt=item.title;
+    img.src=item.images[0];
+    img.onerror=()=>{img.onerror=null;img.src=PLACEHOLDER_IMAGE};
+    piece.replaceChildren(img);
+    caption.textContent=item.title+' · '+formatPrice(item.price);
+    piece.dataset.id=caption.dataset.id=item.id;
+    new Image().src=slides[(index+1)%slides.length].images[0];
+  }
+  function rotate(on) {
+    clearInterval(timer);
+    timer=on ? setInterval(()=>{
+      if (!document.hidden && !document.querySelector('.modal.open') && !piece.matches(':hover,:focus')) show(1);
+    },5500) : null;
+    play.textContent=on?'II':'▶';
+    play.setAttribute('aria-label',on?'Pause rotation':'Start rotation');
+  }
+  prev.onclick=()=>{rotate(false);show(-1)};
+  next.onclick=()=>{rotate(false);show(1)};
+  play.onclick=()=>rotate(!timer);
+  show(0);
+  rotate(!matchMedia('(prefers-reduced-motion: reduce)').matches && slides.length>1);
+}
