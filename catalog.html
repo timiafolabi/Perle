@@ -1,108 +1,55 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catalog | Perle Thrifted Goods</title>
-  <link rel="icon" href="assets/logo.jpeg" />
-  <link rel="stylesheet" href="./css/styles.css?v=3" />
-</head>
-<body>
-  <header><div class="bar container">
-    <a class="word" href="index.html">Perle<span>✦</span></a>
-    <nav><a href="catalog.html" aria-current="page">Shop</a><a href="recently-sold.html" >Sold archive</a><a href="about.html" >About</a><a href="info.html" >Store info</a></nav>
-    <a class="bag" href="cart.html"><svg width="19" height="21" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h14l1 13H2L3 7ZM7 9V5a3 3 0 0 1 6 0v4"/></svg> Cart (<span id="cart-count">0</span>)</a>
-  </div></header>
-
-  <main class="container">
-    <h1>Catalog</h1>
-    <p class="note">All pieces are one-of-one and curated for fast browsing. DM @perlethriftedgoods with Item ID to reserve.</p>
-
-    <div class="mobile-filter-bar sticky-filters" aria-label="Mobile filter quick bar">
-      <input id="search-filter-mobile" type="search" placeholder="Search pieces or ID" aria-label="Search by title or notes" />
-      <select id="sort-filter-mobile" aria-label="Sort">
-        <option value="Newest">Newest</option>
-        <option value="Price Low→High">Price low-high</option>
-        <option value="Price High→Low">Price high-low</option>
-      </select>
-      <button id="open-filter-drawer" class="chip active" type="button">Filter <span id="active-filter-count">0</span></button>
-    </div>
-
-    <section class="sticky-filters compact-filters desktop-filter-panel" aria-label="Catalog filters desktop">
-      <div class="desktop-filter-header">
-        <strong>Filters</strong>
-        <button id="desktop-filters-toggle" class="copy-id-btn" type="button" aria-expanded="false">Show more filters</button>
-      </div>
-      <div class="chip-row" id="audience-tabs"></div>
-      <div class="chip-row" id="category-chips"></div>
-      <div class="chip-row filter-row-bottom">
-        <label class="inline-toggle"><input type="checkbox" id="new-arrivals-only" /> New Arrivals</label>
-        <select id="sort-filter" aria-label="Sort">
-          <option value="Newest">Newest</option>
-          <option value="Price Low→High">Price low-high</option>
-          <option value="Price High→Low">Price high-low</option>
-        </select>
-      </div>
-      <input id="search-filter" type="search" placeholder="Search pieces or ID" aria-label="Search by title or notes" />
-
-      <div id="desktop-advanced-filters" class="desktop-advanced-filters">
-        <div class="chip-row" id="condition-chips"></div>
-        <div class="chip-row" id="letter-size-chips"></div>
-        <div class="chip-row" id="waist-size-chips-wrap"></div>
-        <div class="desktop-clear-row">
-          <button id="desktop-clear-filters" class="copy-id-btn clear-cart-btn" type="button">Clear filters</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Perle — Shop</title>
+    <meta name="theme-color" content="#f5b7cc" />
+    <link rel="icon" href="assets/logo.jpeg" />
+    <link rel="stylesheet" href="css/styles.css?v=rose4" />
+    <script defer src="js/app.js?v=rose4"></script>
+  </head>
+  <body data-page="catalog">
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="index.html?v=rose4">Perle<span>✦</span></a>
+        <nav>
+          <a href="catalog.html?v=rose4" aria-current="page">Shop</a
+          ><a href="recently-sold.html?v=rose4">Sold archive</a
+          ><a href="about.html?v=rose4">Our story</a
+          ><a href="info.html?v=rose4">Store info</a>
+        </nav>
+        <div class="tools">
+          <a
+            href="catalog.html?v=rose4&amp;view=saved"
+            aria-label="Saved pieces"
+            ><svg viewBox="0 0 24 24">
+              <path d="M12 21 3 12C-3 4 7 0 12 6C17 0 27 4 21 12Z" /></svg
+            ><span id="saved"></span
+          ></a>
+          <a href="cart.html?v=rose4"
+            ><svg viewBox="0 0 24 24">
+              <path d="M4 8H20L21 22H3ZM9 10V6a3 3 0 1 1 6 0v4" /></svg
+            >Cart (<span id="count">0</span>)</a
+          >
         </div>
       </div>
-    </section>
-
-    <div id="active-filter-summary" class="chip-row active-filter-summary"></div>
-
-    <section class="catalog-section">
-      <div class="grid dense-grid" id="catalog-grid"></div>
-    </section>
-  </main>
-
-  <footer><div class="container"><a class="word" href="index.html">Perle<span>✦</span></a><span>Thrifted Goods · Colleyville, TX</span><a href="https://instagram.com/perlethriftedgoods">@perlethriftedgoods →</a></div></footer>
-
-  <div id="filter-drawer" class="modal" role="dialog" aria-label="Filters" aria-modal="true" aria-hidden="true">
-    <div class="modal-panel filter-drawer-panel">
-      <button id="filter-drawer-close" class="modal-close" aria-label="Close">×</button>
-      <div class="modal-content">
-        <h2>Filters</h2>
-        <p class="section-subtitle">Audience</p>
-        <div class="chip-row" id="drawer-audience-tabs"></div>
-
-        <p class="section-subtitle">Category</p>
-        <div class="chip-row" id="drawer-category-chips"></div>
-
-        <p class="section-subtitle">Condition</p>
-        <div class="chip-row" id="drawer-condition-chips"></div>
-
-        <p class="section-subtitle">Letter sizes</p>
-        <div class="chip-row" id="drawer-letter-size-chips"></div>
-
-        <div id="drawer-waist-section">
-          <p class="section-subtitle">Waist sizes</p>
-          <div class="chip-row" id="drawer-waist-size-chips-wrap"></div>
-        </div>
-
-        <label class="inline-toggle"><input type="checkbox" id="drawer-new-arrivals-only" /> New Arrivals</label>
-
-        <div class="cart-actions" style="margin-top: 0.75rem;">
-          <button id="apply-filters" class="copy-id-btn" type="button">Apply</button>
-          <button id="clear-filters" class="copy-id-btn clear-cart-btn" type="button">Clear</button>
-        </div>
+    </header>
+    <main>
+      <div class="wrap loading">
+        Loading Perle…<noscript>Please enable JavaScript to browse.</noscript>
       </div>
-    </div>
-  </div>
-
-  <div id="item-modal" class="modal" role="dialog" aria-label="Product details" aria-modal="true" aria-hidden="true">
-    <div class="modal-panel">
-      <button id="modal-close" class="modal-close" aria-label="Close">×</button>
-      <div id="modal-content" class="modal-content"></div>
-    </div>
-  </div>
-
-  <script src="./js/app.js?v=3"></script>
-</body>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="index.html?v=rose4">Perle<span>✦</span></a
+        ><span>Colleyville, TX &nbsp; / &nbsp; Est. 2024</span
+        ><a href="https://www.instagram.com/perlethriftedgoods/"
+          >@perlethriftedgoods →</a
+        >
+      </div>
+    </footer>
+    <dialog aria-label="Preview"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
 </html>
