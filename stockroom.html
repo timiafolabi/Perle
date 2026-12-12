@@ -9,7 +9,7 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uoMpGPO8qrHEGLmLFmSnyoGpJEQhscceUDCuAEjX4p4='; connect-src https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-za7KThzUU8iyIPQ54tD4Wr0fH6HIA0F25Z7VdsR+DVA='; connect-src https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#fffaf4" />
@@ -340,6 +340,29 @@
       #access small {
         max-width: 480px;
       }
+      #access {
+        background: #fbe0e9;
+        border-radius: 16px;
+        padding: 16px;
+      }
+      #access button,
+      #passSetup input,
+      #localPassword,
+      #setupLink {
+        width: 100%;
+        min-height: 46px;
+        margin: 5px 0;
+      }
+      #access h2 {
+        font-size: 26px;
+      }
+      #setupHint {
+        margin: 0 0 12px;
+        font-size: 14px;
+      }
+      #access small {
+        margin: 8px 0;
+      }
     </style>
   </head>
   <body>
@@ -347,12 +370,23 @@
     <h1>Stockroom</h1>
     <section id="login">
       <h2>Owner sign-in</h2>
+      <small>Stockroom 9 · Device unlock</small>
       <div id="unlockPanel" hidden>
+        <input
+          hidden
+          type="password"
+          id="localPassword"
+          placeholder="Stockroom password"
+          aria-label="Stockroom password"
+          autocomplete="current-password"
+        />
         <button id="unlock" class="primary">Unlock Stockroom</button>
         <button id="useToken">Use token</button
         ><button id="forget">Forget device</button>
       </div>
       <div id="manual">
+        <button id="setupLink">Set up device unlock</button>
+        <p id="setupHint" hidden></p>
         <p>
           Use your fine-grained GitHub token for <b>timiafolabi/Perle</b>. It
           needs Contents read and write access.
@@ -380,11 +414,36 @@
         <b class="grow" id="stats"></b><button id="exit">Disconnect</button>
       </div>
       <div id="access">
+        <h2 id="accessTitle">Device unlock</h2>
+        <small id="support"></small>
         <button id="enroll" hidden>Enable passkey unlock</button>
         <small
           >Only on a personal device. An encrypted copy of your token stays in
           this browser. Disconnect locks Stockroom.</small
         >
+        <button id="passwordOption">Use a Stockroom password</button>
+        <div id="passSetup" hidden>
+          <small
+            >Choose a unique password of at least 14 characters. You’ll use it
+            to unlock your saved GitHub token on this device.</small
+          >
+          <input
+            id="newPass"
+            aria-label="New Stockroom password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="New Stockroom password"
+          />
+          <input
+            id="repeatPass"
+            aria-label="Confirm Stockroom password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Confirm password"
+          />
+          <button id="savePass" class="primary">Save device unlock</button>
+          <small id="passError" role="status"></small>
+        </div>
         <button id="removeSaved" hidden>Forget device</button>
       </div>
       <div id="dock">
@@ -658,6 +717,7 @@
           looks = JSON.parse(await file("data/looks.json"));
           backup = JSON.stringify([rows, looks]);
           $("#login").hidden = true;
+          window.scrollTo(0, 0);
           $("main").hidden = false;
           say("Connected to main · " + head.slice(0, 7));
           render();
@@ -685,10 +745,104 @@
       function updateLogin() {
         $("#unlockPanel").hidden = !saved;
         $("#manual").hidden = !!saved;
-        $("#enroll").hidden = !!saved || !window.PublicKeyCredential;
+        const supported = !!(
+          window.PublicKeyCredential &&
+          navigator.credentials?.create &&
+          navigator.credentials?.get
+        );
+        $("#enroll").hidden = !!saved;
+        $("#enroll").disabled = !supported;
+        $("#enroll").textContent = "Enable passkey unlock";
+        $("#passwordOption").hidden = !!saved;
+        $("#setupLink").hidden = !!saved;
+        $("#passSetup").hidden = true;
+        $("#localPassword").hidden = saved?.mode !== "password";
+        $("#accessTitle").textContent = saved
+          ? "Device unlock enabled"
+          : "Set up device unlock";
+        $("#support").textContent = saved
+          ? saved.mode === "password"
+            ? "Password unlock is ready."
+            : "Passkey unlock is ready."
+          : supported
+            ? "Try a passkey, or set a Stockroom password below."
+            : "Passkeys are unavailable in this browser. Use a Stockroom password instead.";
         $("#removeSaved").hidden = !saved;
       }
       updateLogin();
+      $("#setupLink").onclick = () => {
+        $("#setupHint").hidden = false;
+        $("#setupHint").textContent = window.PublicKeyCredential
+          ? "Connect once, then choose Enable passkey unlock or a Stockroom password."
+          : "Passkeys are unavailable here. Connect once, then choose Use a Stockroom password.";
+        $("#key").focus();
+      };
+      $("#passwordOption").onclick = () => {
+        $("#passSetup").hidden = false;
+        $("#newPass").focus();
+      };
+      async function passwordKey(password, record) {
+        const input = await crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(password),
+          "PBKDF2",
+          false,
+          ["deriveKey"],
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: decode(record.salt),
+            iterations: 600000,
+            hash: "SHA-256",
+          },
+          input,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"],
+        );
+      }
+      $("#savePass").onclick = async () => {
+        if (!token || saved) return;
+        const password = $("#newPass").value;
+        const error = $("#passError");
+        if (password.trim().length < 14 || password === token)
+          return (error.textContent =
+            "Use at least 14 characters and avoid your token.");
+        if (password !== $("#repeatPass").value)
+          return (error.textContent = "Passwords don’t match.");
+        $("#access").inert = true;
+        try {
+          const record = {
+            mode: "password",
+            salt: encode(bytes(32)),
+            iv: encode(bytes(12)),
+          };
+          const key = await passwordKey(password, record);
+          record.box = encode(
+            await crypto.subtle.encrypt(
+              algorithm(record),
+              key,
+              new TextEncoder().encode(token),
+            ),
+          );
+          if (!token || saved) return;
+          localStorage.setItem(vaultName, JSON.stringify(record));
+          saved = record;
+          pending = null;
+          updateLogin();
+          say("Password unlock enabled on this device.");
+        } catch {
+          error.textContent =
+            "Could not save. Check that this browser allows site storage.";
+        } finally {
+          $("#newPass").value = $("#repeatPass").value = "";
+          $("#access").inert = false;
+        }
+      };
+      $("#localPassword").onkeydown = (e) => {
+        if (e.key === "Enter") $("#unlock").click();
+      };
       function forget() {
         if (
           !confirm(
@@ -790,7 +944,7 @@
               new TextEncoder().encode(token),
             ),
           );
-          if (!token) return;
+          if (!token || saved) return;
           localStorage.setItem(vaultName, JSON.stringify(record));
           saved = record;
           pending = null;
@@ -800,7 +954,7 @@
           say(
             e.name === "NotAllowedError"
               ? "Setup cancelled. You can retry."
-              : "Passkey encryption unavailable. Your token was not saved. Try another passkey provider or use manual sign-in.",
+              : "Passkey encryption unavailable. Your token was not saved. Choose Use a Stockroom password instead.",
           );
         } finally {
           button.disabled = false;
@@ -811,7 +965,12 @@
         $("#login").inert = true;
         try {
           const record = saved;
-          const key = await cipher(await getSecret(record));
+          const password = $("#localPassword").value;
+          $("#localPassword").value = "";
+          const key =
+            record.mode === "password"
+              ? await passwordKey(password, record)
+              : await cipher(await getSecret(record));
           const plain = await crypto.subtle.decrypt(
             algorithm(record),
             key,
